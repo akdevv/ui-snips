@@ -21,3 +21,6 @@ next-env.d.ts
 # tools
 .vercel
 .DS_Store
+
+# demo videos stay on this machine
+*.mp4

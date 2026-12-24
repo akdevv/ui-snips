@@ -29,6 +29,7 @@ python3 -m http.server 8000   # http://localhost:8000
 - `app/js/`: the app, split by screen. `icons.js` and `core.js` load first, `router.js` after the screens
 - `app/css/`: styles, split by screen. `tokens.css` holds the colours, fonts and corner sizes
 - `icon/`: app icon and logo
+- `video/`: makes the demo video from the real app, frame by frame. `scenes.js` is the film, `sound.mjs` the soundtrack, `render.mjs` renders it (needs ffmpeg and playwright-core)
 
 To see other states, open `app/index.html` with `?mode=light`, `?fence=0` (away from the gym) or `?moments=all` (more Today banners).
 
