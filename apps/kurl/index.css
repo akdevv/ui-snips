@@ -1,0 +1,297 @@
+:root {
+  --page: #161616;
+  --leaf: #1f1f1f;
+  --sw: 412px;
+  --sh: 915px;
+  --bezel: 9px;
+  --rail: 4px;
+  --r-screen: 52px;
+}
+:root[data-mode='light'] {
+  --page: #e4e4e4;
+  --leaf: #dadada;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  background: var(--page);
+  transition: background 0.3s;
+}
+body {
+  height: 100dvh;
+  max-width: 1320px;
+  margin: auto;
+  padding: 32px 48px;
+  display: grid;
+  grid-template: minmax(0, 1fr) / 220px minmax(0, 1fr) 220px;
+  gap: 32px;
+  color: var(--text);
+  font: 15px/1.5 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 0;
+}
+h1 {
+  width: 132px;
+}
+h1 img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+[data-mode='dark'] .on-light,
+[data-mode='light'] .on-dark {
+  display: none;
+}
+nav {
+  display: grid;
+  justify-items: start;
+  margin-left: -12px;
+}
+nav a {
+  padding: 0 12px;
+  border-radius: var(--r-in);
+  color: var(--faint);
+  font: 400 15px/clamp(28px, 4.2vh, 34px) var(--body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+nav a[aria-current] {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font-weight: 500;
+}
+nav a:active {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+@media (hover: hover) {
+  nav a:not([aria-current]):hover {
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    color: var(--text);
+  }
+}
+.mode {
+  display: inline-grid;
+  grid-auto-flow: column;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.mode button {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  color: var(--dim);
+  transition: transform 0.15s;
+}
+.mode button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+.mode button:active {
+  transform: scale(0.97);
+}
+
+.cap {
+  align-self: center;
+  transition:
+    opacity 0.18s,
+    transform 0.18s ease-out;
+}
+.cap.out {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.cap h2 {
+  font: 700 30px/1.05 var(--display);
+  text-wrap: balance;
+}
+.cap p {
+  margin-top: 10px;
+  color: var(--faint);
+  text-wrap: pretty;
+}
+.cap .try {
+  color: var(--dim);
+}
+
+/* the leaf from the K, one quiet step off the page, so the phone stays the only loud thing */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  width: min(72vh, 100%);
+  aspect-ratio: 1;
+  border-radius: 55% 0;
+  background: var(--leaf);
+  transition: background 0.3s;
+}
+
+/* Pixel 10 Pro: flat polished rail, even black bezel, power above volume on the right. The app draws its own status bar and camera. */
+.phone {
+  position: relative;
+  zoom: var(--z, 1);
+  padding: var(--rail);
+  border-radius: calc(var(--r-screen) + var(--bezel) + var(--rail));
+  background: linear-gradient(100deg, #8d8f92, #4a4c4f 12%, #2f3133 50%, #55575a 88%, #a3a5a8);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.35),
+    0 28px 48px -20px rgba(0, 0, 0, 0.55);
+}
+[data-mode='light'] .phone {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.25),
+    0 28px 48px -20px rgba(0, 0, 0, 0.4);
+}
+.phone::before,
+.phone::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -3px;
+  width: 6px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, #3a3c3e, #85878a);
+}
+.phone::before {
+  top: 214px;
+  height: 62px;
+}
+.phone::after {
+  top: 312px;
+  height: 122px;
+}
+.glass {
+  position: relative;
+  padding: var(--bezel);
+  border-radius: calc(var(--r-screen) + var(--bezel));
+  background: #000;
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 0 2px 1.5px #2b2b2b;
+}
+.splash {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 112px;
+  border-radius: 26%;
+}
+iframe {
+  position: relative;
+  display: block;
+  width: var(--sw);
+  height: var(--sh);
+  border: 0;
+  border-radius: var(--r-screen);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+iframe.on {
+  opacity: 1;
+}
+
+@media (max-width: 1180px) {
+  body {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .cap {
+    display: none;
+  }
+}
+/* tablet: logo and theme on top, screens in a row under them */
+@media (max-width: 860px) {
+  body {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 20px;
+    padding: 24px;
+  }
+  aside {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 16px;
+    padding: 0;
+  }
+  h1 {
+    width: 120px;
+  }
+  nav {
+    order: 1;
+    width: calc(100% + 48px);
+    margin: 0 -24px;
+    padding: 2px 12px;
+    grid-auto-flow: column;
+    justify-content: start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav a {
+    line-height: 44px;
+  }
+}
+/* on a real phone: just the app */
+@media (max-width: 480px) {
+  body {
+    display: block;
+    padding: 0;
+  }
+  aside,
+  .stage::before {
+    display: none;
+  }
+  .phone {
+    zoom: 1;
+  }
+  .phone,
+  .glass {
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .phone::before,
+  .phone::after {
+    display: none;
+  }
+  iframe {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    transition: none !important;
+  }
+}

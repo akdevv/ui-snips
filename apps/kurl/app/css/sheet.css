@@ -1,0 +1,212 @@
+/* ---- component: sheet (Vaul-style, one sheet for the whole app) ----
+     Drags with the finger; a flick or a pull past 25% closes it; pulling up rubber-bands.
+     While open, the page behind shrinks back into a rounded card (Vaul's signature), driven by --sp (0 closed → 1 open). */
+@property --sp {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+body {
+  --vaul: cubic-bezier(0.32, 0.72, 0, 1);
+  transition:
+    --sp 0.5s var(--vaul),
+    background-color 0.5s var(--vaul);
+}
+body.sheet-on {
+  --sp: 1;
+  background-color: #000;
+}
+body.sheet-drag {
+  transition: none;
+}
+main {
+  background: var(--bg);
+  transform-origin: 50% 0;
+  scale: calc(1 - 0.07 * var(--sp));
+  translate: 0 calc(14px * var(--sp));
+  border-radius: calc(var(--r-xl) * var(--sp));
+}
+body.sheet-on .nav,
+body.sheet-on .ebar {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.sheet .scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  opacity: var(--sp);
+}
+.sheet.on .scrim {
+  pointer-events: auto;
+}
+.sheet .panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 86%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px 34px;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--s1);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent),
+    0 -10px 40px rgba(0, 0, 0, 0.25);
+  translate: 0 100%;
+  transition: translate 0.5s var(--vaul);
+  pointer-events: auto;
+  touch-action: none;
+}
+.sheet.on .panel {
+  translate: 0 0;
+}
+.sheet .grab {
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 10px auto 16px;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+}
+:is(.sheet, .vaul-body) h2 {
+  font: 800 26px var(--display);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+:is(.sheet, .vaul-body) .none {
+  padding: 18px 0 6px;
+  color: var(--dim);
+}
+/* add-tile sheet: same list grammar as the exercises sheet (.xl.xs): icon tile · name · one line, hairlines, soft press pill.
+     Right side: a round tonal + (springs on press). Tiles already on Today sit under a quiet label, greyed, with a check. */
+:is(.sheet, .vaul-body) .sh-sub {
+  margin: -4px 0 18px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.xs .pl {
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 14%, var(--s1));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+  transition:
+    scale 420ms var(--bouncy),
+    border-radius 420ms var(--bouncy);
+}
+[data-mode='light'] .xs .pl {
+  background: color-mix(in srgb, var(--text) 8%, var(--s1));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+.xs .pl svg {
+  width: 16px;
+  height: 16px;
+}
+.xs li:active .pl {
+  scale: 0.9;
+  border-radius: 11px;
+  transition-duration: 140ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.xs li.on {
+  cursor: default;
+}
+.xs li.on::before {
+  display: none;
+}
+.xs li.on .ix {
+  color: var(--faint);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.xs li.on .nm {
+  color: var(--dim);
+}
+.xs li.on .st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.xs li.on .st svg {
+  width: 13px;
+  height: 13px;
+}
+.shl.first {
+  margin-top: 2px;
+}
+.shl {
+  margin: 18px 2px 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+/* Vaul (the sheet library): it handles drag, fling, snap and the background scale; we only style it */
+.vaul-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: rgba(0, 0, 0, 0.45);
+}
+.vaul-content {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  max-height: 86%;
+  display: flex;
+  flex-direction: column;
+  outline: none;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--s1);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent);
+}
+.vaul-content [data-vaul-handle] {
+  width: 40px !important;
+  height: 5px !important;
+  margin: 10px auto 16px !important;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 22%, transparent) !important;
+  opacity: 1 !important;
+}
+.vaul-body {
+  overflow: auto;
+  padding: 0 18px 34px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[vaul-drawer-wrapper] {
+  transform-origin: 50% 0;
+}
+/* dark mode: a black page on a black backdrop hides Vaul's "pushed back" card, so give the card an edge while a sheet is open */
+html:has(.vaul-content[data-state='open']) [vaul-drawer-wrapper] {
+  border-radius: var(--r-xl) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  transition:
+    box-shadow 0.4s,
+    border-radius 0.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tiles.intro .tile,
+  .sheet *,
+  .tile.pop {
+    animation: none !important;
+  }
+}

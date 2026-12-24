@@ -1,0 +1,64 @@
+/* Kurl · tokens only: final colours (Mono · Android) and fonts. Components get added here one by one. */
+:root,
+[data-mode='dark'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --s1: #121212;
+  --s2: #1e1e1e;
+  --line: #333333;
+  --text: #fafafa; /* primary text (token name kept from v0.1) */
+  --dim: #b0b0b0; /* secondary text */
+  --faint: #8c8c8c; /* tertiary text, icons, borders: still AA */
+  --gym: #ff3b30; /* the one accent: act / gym */
+  --gym-ink: #000000;
+  --bad: #ff8a80;
+  --warn: #ffb340; /* amber: a warning, not an error (AA ≥ 9:1 on every dark surface) */
+  --good: #3ddc84; /* green: success / fixed */
+  --grain: 0.06;
+  --text-soft: color-mix(in srgb, var(--text) 86%, var(--bg));
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Roboto', system-ui, sans-serif;
+}
+:root[data-mode='light'],
+[data-mode='light'] {
+  color-scheme: light;
+  --bg: #ececec;
+  --s1: #ffffff;
+  --s2: #e6e6e6;
+  --line: #cccccc;
+  --text: #0a0a0a;
+  --dim: #3d3d3d;
+  --faint: #5e5e5e;
+  --gym: #b80018;
+  --gym-ink: #ffffff;
+  --bad: #a8104a;
+  --warn: #8a5300;
+  --good: #0a6e38;
+  --grain: 0.035;
+}
+[data-mode] {
+  --text-soft: color-mix(in srgb, var(--text) 86%, var(--bg));
+}
+
+/* ---- corner radius: one small scale + Apple's concentric rule ----
+   Rule: a shape nested inside another, sharing its corner, gets
+       inner radius = outer radius − the gap between them
+   so a container around a shape is  outer = inner + gap,
+   and a pill in a card's corner sits at  gap = card radius − pill height / 2.
+   Two button shapes:
+     pill     = action buttons inside tiles and moments, tags, small standalone buttons
+     (the bottom nav and the edit toolbar are pills too, and so are their thumb/buttons: pill in pill is concentric by itself)
+     rounded  = icon tiles, chips and day cells in a card, sheet rows
+   Softer than iOS cards, but buttons stay friendly. Circles only for real round things (the plate). */
+:root {
+  --r-xl: 24px; /* sheet tops, the slab's bottom, the page pushed back behind a sheet */
+  --r-card: 22px; /* tiles, moments */
+  --pad-card: 14px;
+  --r-in: max(
+    var(--r-bar),
+    calc(var(--r-card) - var(--pad-card))
+  ); /* = 8: chips, day cells in a card's corner */ /* rounded (non-pill) controls: icon tiles, sheet rows */
+  --r-pill: 999px; /* pill buttons and tags */
+  --r-tag: 6px; /* tick boxes, small icon squares */
+  --r-bar: 2px; /* progress bars, handles, thin tracks */
+}

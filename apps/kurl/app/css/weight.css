@@ -1,0 +1,336 @@
+/* weight readings: by week, aligned columns */
+.spg h3.rh {
+  display: flex;
+  justify-content: space-between;
+  font: 600 14.5px/1 var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.spg h3.rh small {
+  font: 400 12.5px/1 var(--body);
+  color: var(--faint);
+}
+.rdl {
+  list-style: none;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.rdl li {
+  display: grid;
+  align-items: center;
+  min-height: 50px;
+  box-shadow: 0 1px 0 var(--line);
+}
+.rdl li:last-child {
+  box-shadow: none;
+}
+.rdl .dt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.rdl .dt b {
+  width: 44px;
+  font: 500 15px/1.2 var(--body);
+}
+.rdl .dt small {
+  font-size: 13px;
+  color: var(--faint);
+}
+.rdl .ch {
+  font-size: 13px;
+}
+.rdl .ch.dn {
+  color: var(--dim);
+}
+.rdl .kg {
+  justify-self: end;
+  font: 700 22px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.rdl .kg u {
+  margin-left: 3px;
+  text-decoration: none;
+  font: 500 12px/1 var(--body);
+  color: var(--faint);
+}
+.dock:has(> .rfab) {
+  justify-items: end;
+}
+.spg:has(.rdl) {
+  padding-bottom: 110px;
+}
+
+/* Weight page: the Today large tile as is, a touch roomier (a little taller, a little more padding); graph keeps its width */
+.tiles.wpg {
+  margin-top: 12px;
+}
+.wpg .tile[data-k='weight'] {
+  height: auto;
+}
+.wpg .tile[data-k='weight'] header {
+  display: none;
+} /* the page title already says Weight */
+.wpg .tile[data-k='weight'] {
+  min-height: 0;
+  padding: 18px 16px 14px;
+}
+.wpg .tile[data-k='weight'] .tb {
+  height: auto;
+  gap: 24px;
+  align-items: center;
+}
+.wpg .tile[data-k='weight'] .val {
+  font-size: 44px;
+}
+
+/* weight log: change chips with a hint of colour, week headings with avg + week-on-week change */
+.rlog {
+  --dn: var(--good);
+  --up: var(--warn);
+}
+.rwk.hid {
+  display: none;
+}
+.spg h3.rh {
+  margin: 24px 4px 10px;
+  align-items: center;
+}
+.spg h3.rh > span {
+  font-weight: 600;
+}
+.spg h3.rh small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spg h3.rh small b {
+  font-weight: 600;
+  color: var(--dim);
+}
+.rdl .ch {
+  justify-self: end;
+  display: inline-grid;
+  place-items: center;
+  min-width: 48px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font: 500 12.5px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.rdl .ch:empty {
+  background: none;
+}
+.rlog .ch.dn {
+  color: color-mix(in srgb, var(--dn) 55%, var(--dim));
+  background: color-mix(in srgb, var(--dn) 6%, color-mix(in srgb, var(--text) 4%, transparent));
+}
+.rlog .ch.up {
+  color: color-mix(in srgb, var(--up) 55%, var(--dim));
+  background: color-mix(in srgb, var(--up) 5%, color-mix(in srgb, var(--text) 4%, transparent));
+}
+.rh .ch {
+  display: inline-grid;
+  place-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  font: 600 11.5px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.rdl li {
+  grid-template-columns: 1fr 64px 80px;
+}
+.rmore {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin: 14px auto 0;
+  padding: 0 12px 0 14px;
+  border-radius: 17px;
+  font: 500 13px/1 var(--body);
+  color: var(--dim);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    border-radius 0.4s var(--bouncy),
+    background 0.2s;
+}
+.rmore svg {
+  width: 12px;
+  height: 12px;
+  color: var(--faint);
+}
+.rmore:active {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.rmore small {
+  font-size: 12px;
+  color: var(--faint);
+}
+.rmore:active {
+  border-radius: 10px;
+  transition-duration: 0.15s;
+}
+
+/* log weight sheet: quiet. When = a small ghost pill on top; the number is the hero (standard digit roll); − / + = hairline ghost circles; change chip; Save */
+.rt .d,
+.rl .d {
+  position: relative;
+  display: inline-block;
+}
+.rl .d .o {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.rl .d i {
+  font-style: normal;
+  display: inline-block;
+}
+.lw {
+  display: grid;
+  justify-items: center;
+  padding-top: 2px;
+}
+.lwt {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 11px 0 12px;
+  border-radius: 17px;
+  cursor: pointer;
+  font: 500 13.5px/1 var(--body);
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  transition:
+    background 0.2s,
+    border-radius 0.4s var(--bouncy);
+}
+.lwt svg {
+  width: 14px;
+  height: 14px;
+  color: var(--faint);
+}
+.lwt svg:last-of-type {
+  width: 11px;
+  height: 11px;
+}
+.lwt input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  color-scheme: dark;
+}
+[data-mode='light'] .lwt input {
+  color-scheme: light;
+}
+.lwt:active {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border-radius: 10px;
+  transition-duration: 0.15s;
+}
+.lwn {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+}
+.lw .lk {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.3s var(--bouncy);
+}
+.lw .lk:active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  scale: 0.92;
+  transition-duration: 0.12s;
+}
+.lw .lk svg {
+  width: 18px;
+  height: 18px;
+}
+.lwv {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
+}
+.lwv .rl {
+  font: 800 76px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.lwv u {
+  text-decoration: none;
+  font: 500 16px/1 var(--body);
+  color: var(--faint);
+}
+.lwd {
+  display: block;
+  text-align: center;
+  min-height: 18px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.lwd b {
+  font-weight: 500;
+  color: var(--dim);
+}
+.lwd i {
+  font-style: normal;
+  font-size: 12px;
+  margin-right: 4px;
+}
+.lwd i.dn {
+  color: color-mix(in srgb, var(--good) 45%, var(--faint));
+}
+.lwd i.up {
+  color: color-mix(in srgb, var(--warn) 45%, var(--faint));
+}
+.lwd .ch {
+  display: inline-grid;
+  place-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  font: 500 12px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.lwd .ch.dn {
+  color: color-mix(in srgb, var(--good) 55%, var(--dim));
+  background: color-mix(in srgb, var(--good) 6%, color-mix(in srgb, var(--text) 4%, transparent));
+}
+.lwd .ch.up {
+  color: color-mix(in srgb, var(--warn) 55%, var(--dim));
+  background: color-mix(in srgb, var(--warn) 5%, color-mix(in srgb, var(--text) 4%, transparent));
+}
+.lw .cta.sv {
+  justify-self: stretch;
+  margin-top: 24px;
+}

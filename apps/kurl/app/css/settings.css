@@ -1,0 +1,1201 @@
+/* ================= settings (Today's grammar, Material controls) =================
+     Slab like Today: caps top row + EDIT pill, the name as the title, Today's facts row. Goals = a large graphite tile with the
+     habit pills (concentric: card 22 − inset 8 = 14 outer, 4 inner). Gym, membership, weight, habits = small tiles (number,
+     caption, faded watermark). Data = M3 two-line list (icon column · title + supporting text · trailing). Look = M3 connected
+     button groups (selected = chalk + fully round) and an M3 switch. Red only on nothing: settings has no state to shout. */
+.st .slab {
+  padding-bottom: 30px;
+}
+.st .slab .top a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale 0.4s var(--bouncy);
+}
+.st .slab .top a svg {
+  width: 12px;
+  height: 12px;
+}
+.st .slab .top a:active {
+  scale: 0.92;
+  transition-duration: 0.12s;
+}
+.st .tiles {
+  margin-top: 12px;
+}
+.st .tiles .tile {
+  height: 128px;
+}
+.st .goals {
+  margin-top: 20px;
+  height: auto;
+  padding-bottom: 8px;
+}
+.st .goals header {
+  margin-bottom: 14px;
+}
+.st .gp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin: 0 -6px;
+} /* 14 pad − 6 = 8 px from the card */
+.st .gp li {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 12px 8px 9px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 1.25;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.st .gp li:nth-child(3) {
+  border-bottom-left-radius: 14px;
+}
+.st .gp li:nth-child(4) {
+  border-bottom-right-radius: 14px;
+}
+.st .gp li:nth-child(1) {
+  border-top-left-radius: 14px;
+}
+.st .gp li:nth-child(2) {
+  border-top-right-radius: 14px;
+}
+.st .gp i {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.st .gp svg {
+  width: 15px;
+  height: 15px;
+}
+.tile[data-k='gym'] .wm {
+  width: 96px;
+  height: 96px;
+  right: -10px;
+  top: -12px;
+  rotate: 8deg;
+  opacity: 0.07;
+  --wm-solid: 25%;
+  --wm-end: 90%;
+}
+/* section heading: the tile title's voice (sentence case, semibold), not a faint label */
+.st h3 {
+  margin: 30px 2px 10px;
+  font: 600 14.5px/1 var(--body);
+  letter-spacing: -0.005em;
+}
+.st h3 small {
+  float: right;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+/* M3 connected button group, single select: unselected = tonal with 8 inner corners; selected = chalk, every corner round */
+.cg {
+  display: flex;
+  gap: 2px;
+}
+.cg button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  border-radius: 8px;
+  font: 500 14.5px/1 var(--body);
+  color: var(--text);
+  background: var(--s1);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius 0.45s var(--bouncy),
+    background 0.2s,
+    color 0.2s,
+    flex-grow 0.45s var(--bouncy);
+}
+[data-mode='light'] .cg button {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 5%, transparent);
+}
+.cg button:first-child {
+  border-radius: 26px 8px 8px 26px;
+}
+.cg button:last-child {
+  border-radius: 8px 26px 26px 8px;
+}
+.cg button svg {
+  width: 18px;
+  height: 18px;
+  color: var(--dim);
+  transition: color 0.2s;
+}
+.cg button[aria-pressed='true'] {
+  border-radius: 26px;
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+  font-weight: 600;
+}
+.cg button[aria-pressed='true'] svg {
+  color: var(--bg);
+}
+.cg button:active {
+  flex-grow: 1.15;
+  border-radius: 18px;
+  transition-duration: 0.16s;
+}
+/* M3 switch: 52 × 32 track; off = outline + small thumb, on = chalk track + big thumb with a check; the thumb grows while pressed */
+.st .ft {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+
+/* ===== settings page ===== */
+.sx h1.big {
+  font: 800 48px/0.9 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin: 14px 2px 18px;
+}
+.sx .ton {
+  background: color-mix(in srgb, var(--text) 9%, var(--s1));
+}
+[data-mode='light'] .sx .ton {
+  background: color-mix(in srgb, var(--text) 5%, var(--s1));
+}
+/* A · Pixel: search pill, tonal profile card, grouped containers (outer 24 / inner 4, 2 px), 40 px tonal circles, two-line rows, no chevrons */
+.sa .search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 26px;
+  color: var(--faint);
+  font-size: 15px;
+}
+.sa .search svg {
+  width: 20px;
+  height: 20px;
+}
+.sa .prof {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 28px;
+  text-decoration: none;
+  color: inherit;
+}
+.sa .prof b {
+  display: block;
+  font-size: 21px;
+  font-weight: 600;
+}
+.sa .prof small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  color: var(--faint);
+}
+.sa .grp {
+  display: grid;
+  gap: 2px;
+  margin-top: 16px;
+}
+.sa .row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 72px;
+  padding: 12px 18px 12px 16px;
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.sa .grp > :first-child {
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+}
+.sa .grp > :last-child {
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+}
+.sa .ci {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.sa .ci svg {
+  width: 20px;
+  height: 20px;
+}
+.sx .row b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+}
+.sx .row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--faint);
+}
+.sx .row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--text);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.sx .row:active::before {
+  opacity: 0.07;
+  transition-duration: 0.05s;
+}
+/* B · Hero: centred avatar in a week ring, name, goal chips, one list */
+:is(.sh) .bhero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 18px 0 6px;
+}
+:is(.sh) .bring {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-items: center;
+}
+:is(.sh) .bring svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+:is(.sh) .bring circle {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+:is(.sh) .bname {
+  margin-top: 16px;
+  font: 800 40px/0.9 var(--display);
+  text-transform: uppercase;
+}
+:is(.sh) .bhero p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--faint);
+}
+:is(.sh) .bedit {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px 0 16px;
+  border-radius: 20px;
+  font: 500 14px/1 var(--body);
+  color: var(--text);
+  text-decoration: none;
+}
+:is(.sh) .bedit svg {
+  width: 16px;
+  height: 16px;
+}
+.sx input[type='checkbox'] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.sx label {
+  cursor: pointer;
+}
+.sh .bhero {
+  padding-top: 22px;
+}
+.sh .bring {
+  width: 124px;
+  height: 124px;
+}
+.sh .bring img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.sh .bname {
+  margin-top: 14px;
+}
+.sh .bhero p b {
+  font-weight: 500;
+  color: var(--dim);
+}
+.sh .bacts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 14px;
+}
+.sh .bacts .bedit {
+  margin-top: 0;
+}
+.sh h3 {
+  font: 600 14.5px/1 var(--body);
+  letter-spacing: -0.005em;
+  color: var(--dim);
+}
+.sh h3 a {
+  float: right;
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--text);
+  text-decoration: none;
+}
+.sh .grp {
+  margin-top: 0;
+}
+.sh button.row {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.sh .ft {
+  margin-top: 26px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.rsheet li .rd {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 40%, transparent);
+  display: grid;
+  place-items: center;
+  transition: box-shadow 0.2s;
+}
+.rsheet li .rd::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text);
+  scale: 0;
+  transition: scale 0.4s var(--bouncy);
+}
+.rsheet li.on .rd {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.rsheet li.on .rd::after {
+  scale: 1;
+}
+
+/* ================= settings sub-pages (.spg): Overview's grammar =================
+     slab header (back · context · pill, caps title, facts row) → connected .xl groups with icon tiles and Barlow values,
+     or a kit tile → the one action in the dock (.cta), nav hidden. Sentence case everywhere but the title. */
+.spg {
+  padding-bottom: 170px;
+}
+.spg .slab h1 {
+  font-size: 56px;
+}
+.spg h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 26px 4px 10px;
+  font: 600 14.5px/1 var(--body);
+  letter-spacing: -0.005em;
+}
+.spg h3 small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.spg .slab + * {
+  margin-top: 20px;
+}
+.spg .tile {
+  height: auto;
+}
+.spg .tile:active {
+  scale: 1 !important;
+}
+.spg .xl li.x {
+  grid-template-columns: 1fr auto;
+  padding-left: 16px;
+}
+.spg .xl .ix.h {
+  background: none;
+  color: var(--faint);
+  cursor: grab;
+}
+.spg .xl .wt.q {
+  font: 400 12.5px var(--body);
+  color: var(--faint);
+}
+.spg .xl li.off .nm {
+  color: var(--dim);
+}
+.spg .xl li.off .ix {
+  opacity: 0.55;
+}
+.spg .xl li.add {
+  color: var(--dim);
+  cursor: pointer;
+}
+.spg .xl li.add .ix {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 20%, transparent);
+}
+/* small actions inside a row: tonal pill (= tile .start, tonal) or a round icon key */
+.rp:not(.plate) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  border-radius: 15px;
+  font: 500 13px/1 var(--body);
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  transition: border-radius 0.42s var(--bouncy);
+}
+.rp:not(.plate):active {
+  border-radius: 9px;
+  transition-duration: 0.16s;
+}
+.rp svg {
+  width: 14px;
+  height: 14px;
+}
+.rp.pri {
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+}
+.rk {
+  width: 34px;
+  height: 34px;
+  margin-right: -8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.rk:active {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+.rk svg {
+  width: 17px;
+  height: 17px;
+}
+/* inline fields: the row is the field (label = .tg on top, value = .nm input) */
+.spg .xl input,
+.spg .xl textarea {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: 500 15px/1.3 var(--body);
+  resize: none;
+}
+.spg .xl li.f {
+  grid-template-columns: 1fr;
+}
+.spg .xl li.f .tg {
+  margin: 0 0 4px;
+}
+.spg .xl li:focus-within {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 40%, transparent);
+}
+.spg .cg button {
+  background: var(--s1);
+}
+.spg .cg button[aria-pressed='true'] {
+  background: var(--text) var(--sheen);
+}
+/* sheets */
+:is(.vaul-body, .sheet) .cta {
+  margin-top: 18px;
+  height: 56px;
+  font: 600 16px/1 var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+:is(.vaul-body, .sheet) .stp {
+  margin: 8px 0 4px;
+}
+
+/* shared sub-page header: one row, back key + title; sticky, frosted once content scrolls under it */
+.sph {
+  position: sticky;
+  z-index: 25;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 100px;
+  margin: -40px -20px 0;
+  padding: 40px 16px 0 8px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  transition: box-shadow 0.25s;
+}
+.sph.on {
+  box-shadow: 0 1px 0 var(--line);
+}
+/* back = M3 standard icon button: 48 target, glyph 22 lands on the 20 px content edge; soft round state layer on press */
+.sph .ib {
+  width: 48px;
+  height: 48px;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  position: relative;
+  text-decoration: none;
+}
+.sph .ib::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--text);
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity 0.2s,
+    scale 0.3s var(--bouncy);
+}
+.sph .ib:active::before {
+  opacity: 0.12;
+  scale: 1;
+  transition-duration: 0.08s;
+}
+.sph .ib:active {
+  scale: 1;
+}
+.sph .ib svg {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+.sph h1 {
+  font: 600 20px/24px var(--body);
+  letter-spacing: -0.015em;
+  text-transform: none;
+  translate: 0 -0.5px;
+}
+.sph + * {
+  margin-top: 10px;
+}
+/* sub-pages: the whole screen moves (view transition), so no per-row rise */
+:is(.spg, .mm) .rise {
+  animation: none;
+}
+/* membership */
+.mm .big {
+  font: 800 112px/0.8 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.mm .big u {
+  text-decoration: none;
+  margin-left: 8px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+.mm .sub {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--dim);
+}
+.mm .sub b {
+  font-weight: 500;
+  color: var(--text);
+}
+.mm .bar {
+  display: block;
+  height: 8px;
+  margin-top: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.mm .bar b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text) var(--sheen);
+}
+.mm .card {
+  margin-top: 26px;
+  border-radius: var(--r-card);
+  background: var(--s1);
+  overflow: hidden;
+}
+.mtrack {
+  transition: height 0.35s cubic-bezier(0.2, 0, 0, 1);
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  align-items: start;
+}
+.mtrack::-webkit-scrollbar {
+  display: none;
+}
+.mo {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  padding: 10px 14px 16px;
+}
+.mo header {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  text-align: center;
+}
+.mo header b {
+  font: 600 15px/1 var(--body);
+}
+.mo .ar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  transition: background 0.2s;
+}
+.mo .ar:active {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.mo .ar:disabled {
+  color: var(--faint);
+  opacity: 0.35;
+}
+.mo .ar svg {
+  width: 16px;
+  height: 16px;
+}
+.mo .ar.nx svg {
+  rotate: 180deg;
+}
+.mm .cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px 4px;
+}
+.mm .cal em {
+  font: 500 11px/1 var(--body);
+  font-style: normal;
+  text-align: center;
+  color: var(--faint);
+  padding-bottom: 5px;
+}
+.mm .cal i {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 17px;
+  font: 500 13px/1 var(--body);
+  font-style: normal;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.mm .cal i.go {
+  background: color-mix(in srgb, var(--text) 17%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+.mm .cal i.now {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+  font-weight: 600;
+}
+.mm .cal i.skip {
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+  color: var(--gym);
+  font-weight: 600;
+}
+.mm .cal i.fut {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 16%, transparent);
+}
+.mm .cal i.off {
+  color: var(--faint);
+}
+.mm .cal i.out {
+  color: var(--faint);
+  opacity: 0.45;
+}
+.mm h3 {
+  margin: 28px 4px 10px;
+  font: 600 14.5px/1 var(--body);
+}
+.mm .xl li.x {
+  grid-template-columns: 1fr auto;
+  padding: 12px 16px;
+  align-items: start;
+}
+.mm .pay .tg + .tg {
+  margin-top: 2px;
+}
+.mm .pay .wt {
+  font-size: 19px;
+  padding-top: 1px;
+}
+.mm {
+  padding-bottom: 170px;
+}
+
+/* renew sheet */
+.rn .cg + .fg {
+  margin-top: 16px;
+}
+.rn .cg button {
+  height: 46px;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.rn .cg button[aria-pressed='true'] {
+  background: var(--text) var(--sheen);
+}
+.fg {
+  display: grid;
+  gap: 3px;
+}
+.fg label {
+  display: block;
+  padding: 10px 16px 11px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.fg label:first-child {
+  border-radius: 20px 20px 4px 4px;
+}
+.fg label:last-child {
+  border-radius: 4px 4px 20px 20px;
+}
+.fg label:focus-within {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 45%, transparent);
+}
+.fg small {
+  display: block;
+  font-size: 12px;
+  color: var(--faint);
+}
+.fg input {
+  display: block;
+  width: 100%;
+  margin-top: 3px;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 500 16px/1.3 var(--body);
+  color-scheme: dark;
+}
+[data-mode='light'] .fg input {
+  color-scheme: light;
+}
+.rn .sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.rn .sum b {
+  font-weight: 600;
+  color: var(--text);
+}
+.rn .cta {
+  margin-top: 14px;
+  height: 56px;
+  font: 600 16px/1 var(--body);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* gym location */
+.gl .map {
+  position: relative;
+  height: 240px;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  background: var(--s1);
+}
+.gl .map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gl .blk rect {
+  fill: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.gl .park {
+  fill: color-mix(in srgb, var(--good) 9%, transparent);
+}
+.gl .rd {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 11%, transparent);
+  stroke-width: 14;
+}
+.gl .rd2 {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 8%, transparent);
+  stroke-width: 7;
+}
+.gl .fz {
+  fill: color-mix(in srgb, var(--gym) 13%, transparent);
+  stroke: var(--gym);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+  transition: r 0.35s var(--bouncy);
+}
+.gl .me {
+  fill: var(--text);
+  stroke: color-mix(in srgb, var(--text) 30%, transparent);
+  stroke-width: 8;
+  paint-order: stroke;
+}
+.gl .pin {
+  position: absolute;
+  left: calc(200 / 360 * 100%);
+  top: calc(112 / 240 * 100%);
+  translate: -50% -92%;
+  width: 34px;
+  height: 34px;
+  color: var(--gym);
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
+}
+.gl .pin svg {
+  width: 100%;
+  height: 100%;
+}
+.gl .st {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.gl .st::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.gl .st.in::before {
+  background: var(--good);
+}
+.gl .here {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font: 600 13px/1 var(--body);
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: border-radius 0.42s var(--bouncy);
+}
+.gl .here:active {
+  border-radius: 11px;
+  transition-duration: 0.16s;
+}
+.gl .here svg {
+  width: 15px;
+  height: 15px;
+}
+.gl .fence {
+  margin-top: 12px;
+  padding: 16px 16px 14px;
+  border-radius: var(--r-card);
+  background: var(--s1);
+}
+.gl .fence header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.gl .fence header b {
+  display: block;
+  font: 600 15px/1.2 var(--body);
+}
+.gl .fence header small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.gl .fence header p {
+  font: 800 34px/0.9 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.gl .fence header p u {
+  text-decoration: none;
+  margin-left: 2px;
+  font-size: 16px;
+  color: var(--dim);
+}
+/* M3 expressive slider: thick track, a thin bar handle with a gap cut on both sides, stop dots */
+.sl {
+  position: relative;
+  height: 44px;
+  margin-top: 12px;
+}
+.sl .tr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--text) 0 calc(var(--p) - 6px),
+    transparent calc(var(--p) - 6px) calc(var(--p) + 6px),
+    color-mix(in srgb, var(--text) 13%, transparent) calc(var(--p) + 6px)
+  );
+}
+.sl .th {
+  position: absolute;
+  top: 2px;
+  left: var(--p);
+  width: 4px;
+  height: 40px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  transition:
+    width 0.2s,
+    margin 0.2s;
+}
+.sl:active .th {
+  width: 2px;
+  margin-left: -1px;
+}
+.sl input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.gl .ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* gym: location card (tap → #location) */
+.mm .loc {
+  display: block;
+  border-radius: var(--r-card);
+  background: var(--s1);
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: scale 0.3s var(--bouncy);
+}
+.mm .loc:active {
+  scale: 0.985;
+}
+.mm .loc .map {
+  display: block;
+  height: 128px;
+  border-radius: 0;
+}
+.mm .loc .pin {
+  width: 28px;
+  height: 28px;
+}
+.mm .loc .lr {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px 13px 16px;
+}
+.mm .loc .nm {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+}
+.mm .loc .tg {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.mm .loc .tg b {
+  font-weight: 600;
+  color: var(--text);
+}
+.mm .loc .lr i {
+  width: 18px;
+  height: 18px;
+  color: var(--faint);
+  rotate: 180deg;
+}
+.mm .loc .lr i svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* settings transitions (view transitions on main): shared axis X, Android 14 timing */
+main {
+  view-transition-name: screen;
+}
+#dockhost {
+  view-transition-name: dock;
+}
+::view-transition-group(screen),
+::view-transition-group(dock) {
+  animation-duration: 0.4s;
+}
+::view-transition-old(screen) {
+  animation: vt-out 0.22s cubic-bezier(0.3, 0, 0.8, 0.15) both;
+}
+::view-transition-new(screen) {
+  animation: vt-in 0.4s cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+html[data-dir='back']::view-transition-old(screen) {
+  animation-name: vt-out-b;
+}
+html[data-dir='back']::view-transition-new(screen) {
+  animation-name: vt-in-b;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    translate: -56px 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    translate: 72px 0;
+  }
+}
+@keyframes vt-out-b {
+  to {
+    opacity: 0;
+    translate: 56px 0;
+  }
+}
+@keyframes vt-in-b {
+  from {
+    opacity: 0;
+    translate: -72px 0;
+  }
+}
+
+/* settings H rows, polished: compact two-line rows, smaller type, 36 px tonal icons, concentric corners (22 outer / 6 inner) */
+.sh .grp {
+  gap: 2px;
+}
+.sh .row {
+  grid-template-columns: 36px 1fr;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 16px 10px 14px;
+  border-radius: 6px;
+}
+.sh .grp > :first-child {
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+}
+.sh .grp > :last-child {
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+}
+.sh .row > :last-child:empty {
+  display: none;
+}
+.sh .ci {
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+.sh .ci svg {
+  width: 18px;
+  height: 18px;
+}
+.sh .row b {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+.sh .row small {
+  margin-top: 1px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.sh h3 {
+  margin: 26px 6px 10px;
+  font-size: 13.5px;
+}

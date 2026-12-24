@@ -1,0 +1,232 @@
+/* habits (Weight's grammar) */
+.hbp {
+  padding-bottom: 110px;
+}
+.hbp h3.rh {
+  margin: 18px 4px 10px;
+}
+.hbp h3.rh.q {
+  margin-top: 26px;
+  color: var(--faint);
+}
+.hbp h3.rh small {
+  font: 400 12.5px/1 var(--body);
+  color: var(--faint);
+}
+.hbl2 li {
+  grid-template-columns: 1fr auto;
+  min-height: 60px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.hbl2 li[data-edith]:active {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+.hbl2 .hn b {
+  display: block;
+  font: 500 15px/1.25 var(--body);
+}
+.hbl2 .hn small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.w7 {
+  display: grid;
+  grid-template-columns: repeat(7, 8px);
+  gap: 4px;
+  align-items: center;
+}
+.w7 i {
+  height: 18px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.w7 i.y {
+  background: color-mix(in srgb, var(--text) 72%, transparent);
+}
+.w7 i.t {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 40%, transparent);
+  background: none;
+}
+.w7 i.t.y {
+  background: var(--gym) var(--sheen);
+  box-shadow: none;
+}
+.hbl2.arc li {
+  cursor: default;
+}
+.hbl2 .rs {
+  transition:
+    background 0.2s,
+    border-radius 0.4s var(--bouncy);
+}
+.hbl2 .rs:active {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border-radius: 9px;
+  transition-duration: 0.15s;
+}
+
+/* habits: archived chips, edit + add sheets */
+.hbp h3.rh.q small {
+  font-size: 12px;
+}
+.hes2 {
+  display: grid;
+  padding-top: 4px;
+}
+.hnm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 0 8px 0 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  cursor: text;
+}
+.hnm input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 600 18px/1.3 var(--body);
+}
+.hnm input::placeholder {
+  color: var(--faint);
+  font-weight: 500;
+}
+.hnm:focus-within {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 35%, transparent);
+}
+.hnm .ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}
+.hnm .ico svg {
+  width: 16px;
+  height: 16px;
+}
+.hes2 .cta.sv {
+  margin-top: 18px;
+}
+.hsl {
+  margin: 8px 4px 0;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.hsug {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.hsug button {
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 17px;
+  font: 400 13px/1 var(--body);
+  color: var(--dim);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.hsug button:active {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.hsug button.on {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  box-shadow: none;
+}
+
+/* archived = accordion, closed by default; rows like the habits above, Restore where the week pills sit */
+.hacc {
+  margin-top: 18px;
+}
+.hacc-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 44px;
+  padding: 0 6px 0 4px;
+  border-radius: 12px;
+  font: 600 14.5px/1 var(--body);
+  color: var(--dim);
+  transition: background 0.2s;
+}
+.hacc-h small {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font: 500 11.5px/1 var(--body);
+  color: var(--faint);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.hacc-h svg {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--faint);
+  transition: rotate 0.38s cubic-bezier(0.2, 0, 0, 1);
+}
+.hacc.open .hacc-h svg {
+  rotate: 180deg;
+}
+.hacc-h:active {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.hacc > .xpb > div > .rdl {
+  margin-top: 6px;
+}
+.hacc .xpb > div {
+  transition: opacity 0.3s;
+  opacity: 0;
+}
+.hacc.open .xpb > div {
+  opacity: 1;
+}
+.hbl2.arc {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: none;
+}
+.hbl2.arc li {
+  min-height: 60px;
+}
+.hbl2.arc .hn b {
+  color: var(--dim);
+  font-weight: 500;
+}
+.hbl2 .rs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 10px;
+  border-radius: 16px;
+  font: 500 12.5px/1 var(--body);
+  color: var(--text);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.hbl2 .rs svg {
+  width: 13px;
+  height: 13px;
+  color: var(--dim);
+}
+
+/* ===== edit habit layouts ===== */

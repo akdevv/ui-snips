@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kurl · gym tracker</title>
+    <meta name="description" content="Kurl, a gym tracker for Android. The full design, running in your browser." />
+    <link rel="icon" href="icon/icon.svg" />
+    <link rel="apple-touch-icon" href="icon/icon-512.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Roboto:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="app/css/tokens.css" />
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <aside>
+      <h1>
+        <img class="on-dark" src="icon/logo-on-dark.svg" alt="Kurl" width="260" /><img
+          class="on-light"
+          src="icon/logo-on-light.svg"
+          alt="Kurl"
+          width="260"
+        />
+      </h1>
+      <nav id="list" aria-label="Screens"></nav>
+      <div class="mode" id="mode" role="group" aria-label="Theme">
+        <button data-m="Dark">Dark</button><button data-m="Light">Light</button>
+      </div>
+    </aside>
+    <main class="stage">
+      <div class="phone">
+        <div class="glass"><img class="splash" src="icon/icon.svg" alt="" /><iframe id="app" title="Kurl app"></iframe></div>
+      </div>
+    </main>
+    <section class="cap out" id="cap">
+      <h2></h2>
+      <p></p>
+      <p class="try"></p>
+    </section>
+    <script src="index.js"></script>
+  </body>
+</html>

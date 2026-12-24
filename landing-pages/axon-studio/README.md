@@ -51,4 +51,4 @@ One component per section (`src/components/`).
 
 ---
 
-Part of the [ui-snips](../README.md) collection.
+Part of the [ui-snips](../../README.md) collection.

@@ -22,8 +22,8 @@ This implementation is inspired by and adapted from [Olivier Larose's tutorial](
 1. **Clone the repository**
 
     ```bash
-    git clone https://github.com/akdevv/framer-snippets
-    cd smooth-scroll-cards-parallax
+    git clone https://github.com/akdevv/ui-snips.git
+    cd ui-snips/effects/smooth-scroll-cards-parallax
     ```
 
 2. **Install dependencies**
@@ -64,3 +64,7 @@ app/
 └── constants/
     └── data.js
 ```
+
+---
+
+Part of the [ui-snips](../../README.md) collection.

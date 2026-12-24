@@ -1,0 +1,306 @@
+/* shell: built up component by component. Icons: Phosphor (MIT, phosphoricons.com), inlined as SVG. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.4 var(--body);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+::selection {
+  background: var(--gym);
+  color: var(--gym-ink);
+}
+
+.sb {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  transition: color 0.4s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px;
+  font: 500 14px var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.sb::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #1d2a3a 0 14%, #0a0d12 30%, #000 52%);
+}
+/* content scrolled under the bar fades out, so the time and icons stay readable (sub-pages have their own frosted header) */
+.sb::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: linear-gradient(var(--bg) 55%, transparent);
+}
+.sb.on::before {
+  opacity: 1;
+}
+/* Android's own look: Google Sans + Material Symbols, each glyph cropped to its edges so sizes and gaps are true */
+.sb div {
+  display: flex;
+  align-items: center;
+}
+.sb svg {
+  display: block;
+  flex: none;
+  fill: currentColor;
+}
+.sb span {
+  font:
+    500 15px/1 'Google Sans',
+    var(--body);
+  letter-spacing: 0.01em;
+}
+.sb .ntf {
+  height: 13.5px;
+  margin-left: 10px;
+  opacity: 0.85;
+}
+.sb .wf {
+  height: 12px;
+}
+.sb small {
+  margin: 0 4px 0 9px;
+  font:
+    600 11.5px/1 'Google Sans',
+    var(--body);
+}
+.sb .sg {
+  height: 12px;
+}
+.sb .bat {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 15px;
+  margin: 0 3px 0 9px;
+  border-radius: 5px;
+  font:
+    700 10.5px/1 'Google Sans',
+    var(--body);
+  color: var(--bg);
+  background: linear-gradient(90deg, var(--text) 78%, color-mix(in srgb, var(--text) 62%, var(--bg)) 78%);
+}
+.sb .bat::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 5px;
+  width: 2px;
+  height: 5px;
+  border-radius: 0 1.5px 1.5px 0;
+  background: color-mix(in srgb, var(--text) 62%, var(--bg));
+}
+main {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+/* background: theme colour + fine film grain over everything */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: var(--grain);
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---- component: bottom nav ----
+     Floating frosted pill, icons only (Phosphor: regular idle, fill active).
+     A solid thumb slides under the active tab and stretches a little while it travels.
+     Hides while scrolling down, comes back on scroll up; hidden in Session and Summary. */
+.nav {
+  --w: 62px;
+  --h: 50px;
+  --pad: 5px;
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(4, var(--w));
+  padding: var(--pad);
+  border-radius: var(--r-pill);
+  isolation: isolate;
+  background: color-mix(in srgb, var(--s1) 58%, transparent);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent),
+    /* hairline edge */ inset 0 1px 0 color-mix(in srgb, var(--text) 9%, transparent),
+    /* top light */ 0 1px 2px rgba(0, 0, 0, 0.25),
+    0 18px 40px -14px rgba(0, 0, 0, 0.6); /* lift */
+  transition:
+    translate var(--soft-d, 0.7s) var(--soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 0.3s;
+}
+[data-mode='light'] .nav {
+  background: color-mix(in srgb, var(--s1) 72%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 #fff,
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 16px 34px -14px rgba(0, 0, 0, 0.28);
+}
+.nav .thumb {
+  position: absolute;
+  z-index: -1;
+  top: var(--pad);
+  left: var(--pad);
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--r-pill);
+  background: var(--text);
+  box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.35);
+  translate: calc(var(--i, 0) * var(--w)) 0;
+  transition:
+    translate var(--bouncy-d, 0.6s) var(--bouncy, cubic-bezier(0.3, 1.5, 0.5, 1)),
+    scale var(--snappy-d, 0.4s) var(--snappy, cubic-bezier(0.3, 1.3, 0.5, 1));
+}
+.nav:has(a[aria-current]:active) .thumb {
+  scale: 0.94;
+}
+.nav a {
+  position: relative;
+  height: var(--h);
+  display: grid;
+  place-items: center;
+  grid-template-areas: 'i';
+  border-radius: var(--r-pill);
+  color: var(--faint);
+  transition: color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.nav a:hover {
+  color: var(--text);
+}
+.nav a[aria-current] {
+  color: var(--bg);
+}
+.nav a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--r-pill);
+  box-shadow: 0 0 0 2px var(--gym);
+}
+.nav svg {
+  grid-area: i;
+  width: 24px;
+  height: 24px;
+  transition:
+    opacity 0.2s,
+    scale var(--bouncy-d, 0.6s) var(--bouncy, cubic-bezier(0.3, 1.5, 0.5, 1));
+}
+.nav svg.f {
+  opacity: 0;
+  scale: 0.7;
+}
+.nav a[aria-current] svg.f {
+  opacity: 1;
+  scale: 1;
+}
+.nav a[aria-current] svg.r {
+  opacity: 0;
+  scale: 1.15;
+}
+.nav a:not([aria-current]):active svg {
+  scale: 0.84;
+}
+.nav.away {
+  translate: -50% 130%;
+  opacity: 0;
+  pointer-events: none;
+}
+/* floor scrim behind the nav: darkens the screen bottom, fades to clear ~150 px up (eased stops, no hard edge).
+     Goes with the nav: hidden when the nav is away, unless the edit toolbar took its place. */
+:root {
+  --fc: 0 0 0;
+  --fa: 0.9;
+  --floor: linear-gradient(
+    to top,
+    rgb(var(--fc) / var(--fa)) 0%,
+    rgb(var(--fc) / calc(var(--fa) * 0.82)) 18%,
+    rgb(var(--fc) / calc(var(--fa) * 0.55)) 40%,
+    rgb(var(--fc) / calc(var(--fa) * 0.28)) 62%,
+    rgb(var(--fc) / calc(var(--fa) * 0.09)) 82%,
+    transparent
+  );
+}
+:root[data-mode='light'] {
+  --fa: 0.16;
+} /* light: a soft grey floor, enough to seat the white pill without muddying content */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: 35;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  pointer-events: none;
+  transition: opacity 0.35s;
+  background: var(--floor);
+}
+body:has(.nav.away):has(.ebar.hide)::before,
+body.sheet-on::before {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav,
+  .nav * {
+    transition: none !important;
+  }
+}
+
+.gest {
+  position: fixed;
+  bottom: 7px;
+  left: 50%;
+  width: 120px;
+  margin-left: -60px;
+  height: 4px;
+  border-radius: var(--r-bar);
+  background: var(--text);
+  opacity: 0.45;
+  pointer-events: none;
+}

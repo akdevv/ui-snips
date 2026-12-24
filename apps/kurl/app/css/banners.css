@@ -1,0 +1,1374 @@
+/* ---- banners: shared shell ---- */
+.bx {
+  position: relative;
+  border-radius: var(--r-card);
+  color: var(--text);
+  overflow: hidden;
+}
+.bx.gs {
+  background: var(--lg);
+  box-shadow: var(--lg-edge);
+}
+.bx.rs,
+.bx .rs {
+  --text: var(--gym-ink);
+  --dim: color-mix(in srgb, var(--gym-ink) 78%, transparent);
+  --faint: color-mix(in srgb, var(--gym-ink) 62%, transparent);
+  background: var(--red);
+  box-shadow: var(--red-edge);
+  color: var(--text);
+}
+.bx .k {
+  font: 500 12px/1.2 var(--body);
+  color: var(--faint);
+}
+.bx em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--dim);
+}
+.bx .s {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--faint);
+}
+.bx .pill {
+  height: 30px;
+  padding: 0 15px;
+  border-radius: var(--r-pill);
+  font: 600 13px/1 var(--body);
+  display: inline-flex;
+  align-items: center;
+  background: var(--text) var(--sheen);
+  color: var(--bg);
+  flex: none;
+}
+.bx.rs .pill,
+.bx .rs .pill {
+  color: var(--gym);
+}
+.bx .x {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.bx .x svg {
+  width: 12px;
+  height: 12px;
+}
+.bx footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Banner = A's shell (graphite, card radius, 10 px inset, icon-tile header) + a body that depends on the content.
+     Height follows the content. Inner radius = card − inset = 12 (icon tile, blocks, footer buttons); list rows join at 4.
+     One action → pill in the header. Two actions → a footer of two rounded buttons. Swipe to dismiss. */
+.bn {
+  --ri: calc(var(--r-card) - 10px);
+  padding: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.bn .hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+}
+.bn .ic {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--ri);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.bn .ic svg {
+  width: 24px;
+  height: 24px;
+}
+.bn.red .ic {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+}
+.bn.bad .ic {
+  background: var(--bad) var(--sheen);
+  color: var(--bg);
+}
+.bn .m {
+  flex: 1;
+  min-width: 0;
+}
+.bn .t {
+  display: block;
+  font: 600 15px/1.2 var(--body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bn .s {
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bn .pill {
+  height: 34px;
+  padding: 0 16px;
+}
+.bn .blk {
+  border-radius: var(--ri);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.bn footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bn footer button {
+  height: 40px;
+  border-radius: var(--ri);
+  font: 600 13.5px/1 var(--body);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+.bn footer .go {
+  background: var(--text) var(--sheen);
+  color: var(--bg);
+}
+.bn.red footer .go {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+}
+/* watch data: what's missing */
+.bn .miss {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.bn .miss span {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 4px;
+  font: 600 13px/1 var(--body);
+  color: var(--dim);
+}
+.bn .miss span::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+.bn .miss span:first-child {
+  border-radius: var(--ri) 4px 4px var(--ri);
+}
+.bn .miss span:last-child {
+  border-radius: 4px var(--ri) var(--ri) 4px;
+}
+.bn .miss svg {
+  width: 16px;
+  height: 16px;
+  color: var(--faint);
+  flex: none;
+}
+.bn .miss b {
+  display: block;
+  font: 600 12.5px/1.1 var(--body);
+}
+.bn .miss small {
+  font-size: 10.5px;
+  color: var(--bad);
+}
+/* membership: the days that are left */
+.bn .days {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.bn .days i {
+  height: 42px;
+  border-radius: 4px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-style: normal;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.bn .days i:first-child {
+  border-radius: var(--ri) 4px 4px var(--ri);
+}
+.bn .days i:last-child {
+  border-radius: 4px var(--ri) var(--ri) 4px;
+}
+.bn .days small {
+  font: 500 10px/1 var(--body);
+  color: var(--faint);
+}
+.bn .days b {
+  font: 700 17px/1 var(--display);
+  margin-top: 3px;
+}
+.bn .days .now {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+}
+.bn .days .now small {
+  color: inherit;
+  opacity: 0.75;
+}
+.bn .days .end {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+}
+.bn .days .end small {
+  color: var(--gym);
+  font-weight: 600;
+}
+/* plan: the changes, as a joined list */
+.bn .chg {
+  display: grid;
+  gap: 2px;
+}
+.bn .chg p {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: 13px;
+  color: var(--dim);
+}
+.bn .chg p:first-child {
+  border-radius: var(--ri) var(--ri) 4px 4px;
+}
+.bn .chg p:last-child {
+  border-radius: 4px 4px var(--ri) var(--ri);
+}
+.bn .chg b {
+  font: 700 16px/1 var(--display);
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+.bn .chg b s {
+  color: var(--faint);
+  text-decoration: none;
+  margin: 0 4px;
+}
+.bn .chg p.more {
+  justify-content: center;
+  color: var(--faint);
+  font-size: 12px;
+}
+/* auto-ended session: every set, grouped by exercise */
+.bn .sets {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 10px 12px 8px;
+}
+.bn .sets div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.bn .sets i {
+  height: 22px;
+  border-radius: 5px;
+  background: var(--text) var(--sheen);
+  opacity: 0.85;
+}
+.bn .sets i.no {
+  background: none;
+  opacity: 1;
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+}
+.bn .sets small {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: var(--faint);
+  text-align: center;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* new best (lift): the number is the news */
+.bn .big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.bn .big s {
+  font: 700 24px/1 var(--display);
+  color: var(--faint);
+  text-decoration-thickness: 1.5px;
+}
+.bn .big i {
+  font-style: normal;
+  color: var(--faint);
+}
+.bn .big b {
+  font: 800 44px/0.85 var(--display);
+}
+.bn .big u {
+  text-decoration: none;
+  font: 600 13px var(--body);
+  color: var(--dim);
+}
+.bn .big em {
+  margin-left: auto;
+  align-self: center;
+  font: 700 15px/1 var(--display);
+  color: var(--gym);
+  padding: 5px 9px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--gym) 14%, transparent);
+}
+/* new best (run): how far toward 5K */
+.bn .trk {
+  padding: 12px 14px;
+}
+.bn .trk .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.bn .trk b {
+  font: 800 32px/0.85 var(--display);
+}
+.bn .trk b u {
+  text-decoration: none;
+  font: 600 13px var(--body);
+  color: var(--dim);
+  margin-left: 3px;
+}
+.bn .trk .row span {
+  font-size: 12px;
+  color: var(--faint);
+}
+.bn .trk .bar {
+  position: relative;
+  height: 10px;
+  margin-top: 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.bn .trk .bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--gym) var(--sheen);
+}
+.bn .trk .bar em {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--faint);
+}
+/* icon slot */
+.bn {
+  --tone: var(--dim);
+}
+.bn.red {
+  --tone: var(--gym);
+}
+.bn.bad {
+  --tone: var(--bad);
+}
+.bn .lead {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+/* ---- sync failing banner ---- */
+.sy .lead {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--ri);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--bad);
+}
+.sy .lead svg {
+  width: 24px;
+  height: 24px;
+}
+.sy .s {
+  display: flex;
+  align-items: center;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.sy .s .sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  margin: 0 6px;
+  flex: none;
+}
+.sy .s span {
+  margin-left: 3px;
+}
+.sy .s em {
+  color: var(--text);
+  font-weight: 600;
+  margin-right: 3px;
+}
+/* Retry: spring press (JS), width springs between labels, arrow → spinning arc + a light sweep while busy; fail = problem tint + card shake */
+.sy .rt {
+  position: relative;
+  overflow: hidden;
+  gap: 6px;
+  padding: 0 14px 0 11px;
+  white-space: nowrap;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.sy .rt[disabled] {
+  cursor: default;
+}
+.sy .rt .ico {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  display: grid;
+}
+.sy .rt .ico > svg {
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 15px;
+  transition:
+    opacity 0.2s,
+    scale 0.3s var(--snappy),
+    rotate 0.45s var(--snappy);
+}
+.sy .rt .arc {
+  opacity: 0;
+  scale: 0.5;
+}
+.sy .rt.busy .ico > svg:first-child {
+  opacity: 0;
+  scale: 0.5;
+  rotate: 180deg;
+}
+.sy .rt.busy .arc {
+  opacity: 1;
+  scale: 1;
+  animation: spin 0.75s linear infinite;
+}
+.sy .rt.busy {
+  background: color-mix(in srgb, var(--text) 82%, transparent) var(--sheen);
+}
+.sy .rt.busy::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  translate: -100% 0;
+  animation: sweep 1.1s ease-in-out infinite;
+}
+[data-mode='light'] .sy .rt.busy::after {
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+}
+.sy .rt.fail {
+  background: color-mix(in srgb, var(--bad) 16%, transparent);
+  color: var(--bad);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 35%, transparent);
+}
+.sy .rt.fail .ico > svg:first-child {
+  rotate: -30deg;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sweep {
+  to {
+    translate: 100% 0;
+  }
+}
+/* sync banner: background options */
+.sy.bg3 {
+  --tone: var(--bad);
+  transition: --tone 0.6s ease;
+  background: radial-gradient(80% 150% at 8% 50%, color-mix(in srgb, var(--tone) 13%, transparent), transparent 60%), var(--lg);
+}
+.sy.bg3.ok {
+  --tone: var(--good);
+}
+.sy.sync1 .lead {
+  color: var(--tone, var(--bad));
+  transition: color 0.5s;
+}
+.sync1.ok .s em {
+  color: var(--good);
+}
+.sync1 .rt {
+  transition:
+    opacity 0.25s,
+    scale 0.3s var(--snappy),
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.sync1.ok .rt {
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+}
+/* sync banner inside the Today carousel */
+.moment.bnm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-template-areas: none;
+  gap: 10px;
+  padding: 10px;
+  min-height: 0;
+  align-self: start;
+  color: var(--text);
+}
+.moment.bnm > * {
+  grid-area: auto;
+}
+.moment.bnm > footer {
+  margin-left: 0;
+  margin-right: 0;
+  margin-bottom: 0;
+}
+/* ---- watch data banner: a warning, not an error. Amber hint while behind, green once it's back; the tone glides between them (registered --tone). ---- */
+@property --tone {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+.bx.wd2 {
+  --tone: var(--warn);
+  transition: --tone 0.6s ease;
+  background: radial-gradient(80% 150% at 8% 50%, color-mix(in srgb, var(--tone) 11%, transparent), transparent 60%), var(--lg);
+}
+.bx.wd2[data-ws='ok'] {
+  --tone: var(--good);
+}
+.wd2 .lead {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, color-mix(in srgb, var(--text) 6%, transparent));
+}
+.wd2[data-ws='ok'] .s em {
+  color: var(--good);
+}
+.wsvg {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+}
+.wsvg .bz,
+.wsvg .hds {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+.wsvg .bz {
+  transition:
+    rotate 0.7s var(--soft),
+    opacity 0.3s;
+}
+.wd2.spin .wsvg .bz {
+  animation: bezel 1.1s linear infinite;
+}
+@keyframes bezel {
+  to {
+    rotate: 360deg;
+  }
+}
+.wsvg .hds {
+  transition:
+    opacity 0.25s,
+    scale 0.35s var(--snappy);
+}
+.wsvg .ck {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.5s 0.18s var(--soft);
+}
+.wd2.ok .wsvg .hds {
+  opacity: 0;
+  scale: 0.3;
+}
+.wd2.ok .wsvg .ck {
+  stroke-dashoffset: 0;
+}
+.wd2.ok .wsvg .bz {
+  opacity: 0.35;
+}
+.wd2 .rt .ico .a2 {
+  opacity: 0;
+  scale: 0.5;
+}
+.wd2 .rt.ext .ico .a1 {
+  opacity: 0;
+  scale: 0.5;
+  rotate: -90deg;
+}
+.wd2 .rt.ext .ico .a2 {
+  opacity: 1;
+  scale: 1;
+}
+.wd2 .rt.busy .ico .a2 {
+  opacity: 0;
+}
+.wd2 .rt {
+  transition:
+    opacity 0.25s,
+    scale 0.3s var(--snappy),
+    background 0.25s,
+    color 0.25s;
+}
+.wd2.ok .rt {
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+}
+.wd2.nudge {
+  animation: nudge 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes nudge {
+  25%,
+  75% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px 0;
+  }
+}
+/* action pill press: shade pools where the finger is, icon winds back a little, label dims a touch */
+.sy .rt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  background: radial-gradient(
+    circle 46px at var(--px, 50%) var(--py, 50%),
+    color-mix(in srgb, var(--bg) 14%, transparent),
+    transparent 75%
+  );
+}
+.sy .rt.down::before {
+  opacity: 1;
+  transition-duration: 0.06s;
+}
+.sy .rt .ico {
+  transition:
+    rotate 0.55s var(--bouncy),
+    scale 0.35s var(--snappy),
+    translate 0.45s var(--bouncy);
+}
+.sy .rt.down .ico {
+  rotate: -35deg;
+  scale: 0.88;
+}
+.sy .rt.ext.down .ico {
+  rotate: 0deg;
+  translate: -1.5px 1.5px;
+}
+.sy .rt .lb {
+  transition: opacity 0.2s;
+}
+.sy .rt.down .lb {
+  opacity: 0.8;
+}
+/* ---- missed workout: graphite, quiet icon, two answers ---- */
+.bx.ms {
+  padding: 10px;
+  gap: 0;
+  background: radial-gradient(70% 120% at 6% 18%, color-mix(in srgb, var(--text) 7%, transparent), transparent 62%), var(--lg);
+}
+.ms .lead {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--ri);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+.ms .lead svg {
+  width: 24px;
+  height: 24px;
+}
+.ms .s {
+  color: var(--dim);
+}
+/* concentric: card 22 − inset 10 = 12 on every outer corner (icon tile too); the two buttons meet at 4 with a 4 px gap, like joined rows */
+:is(.ms, .pr) .mft2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 10px;
+}
+:is(.ms, .pr) .mft2 .pill {
+  border-radius: var(--ri) 4px 4px var(--ri);
+}
+:is(.ms, .pr) .mft2 .pill + .pill {
+  border-radius: 4px var(--ri) var(--ri) 4px;
+}
+:is(.ms, .pr) .mft2 .pill {
+  position: relative;
+  overflow: hidden;
+  height: 44px;
+  justify-content: center;
+  gap: 7px;
+  font: 600 14px/1 var(--body);
+}
+:is(.ms, .pr) .mft2 .ico {
+  display: grid;
+}
+:is(.ms, .pr) .mft2 svg {
+  width: 17px;
+  height: 17px;
+}
+:is(.ms, .pr) .mft2 .sec {
+  background: linear-gradient(color-mix(in srgb, var(--text) 12%, transparent), color-mix(in srgb, var(--text) 8%, transparent));
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 5%, transparent);
+}
+:is(.ms, .pr) .mft2 .pri {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 6px 14px -8px rgba(0, 0, 0, 0.55);
+}
+:is(.ms, .pr) .mft2 .pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  background: radial-gradient(
+    circle 70px at var(--px, 50%) var(--py, 50%),
+    color-mix(in srgb, currentColor 14%, transparent),
+    transparent 75%
+  );
+}
+:is(.ms, .pr) .mft2 .pill.down::before {
+  opacity: 1;
+  transition-duration: 0.06s;
+}
+/* plan ready: the missed banner's graphite and buttons, red only on Review; the new numbers are the content */
+.pr .ph {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 0;
+}
+.pr .ph .t {
+  font: 800 28px/1 var(--display);
+  text-transform: uppercase;
+}
+.pr .ph .s {
+  font-size: 13px;
+  color: var(--dim);
+}
+.pr .pch {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 16px 6px 18px;
+}
+.pr .pch span,
+.pr .pch small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+.pr .pch b {
+  display: block;
+  margin: 5px 0 4px;
+  font: 700 30px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.pr .pch u {
+  margin-left: 4px;
+  font: 500 12.5px/1 var(--body);
+  text-decoration: none;
+  color: var(--dim);
+}
+.pr .mft2 .pri {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.pr .mft2 .pill:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+@media (hover: hover) {
+  .pr .mft2 .pill:hover::before {
+    opacity: 0.6;
+  }
+}
+/* new best = medium priority: graphite + a red glow behind the number, red trophy, red primary */
+.bx.ms.bs {
+  background:
+    radial-gradient(60% 110% at 92% 0%, color-mix(in oklch, var(--gym) 24%, transparent), transparent 70%),
+    radial-gradient(50% 90% at 6% 20%, color-mix(in srgb, var(--text) 5%, transparent), transparent 62%), var(--lg);
+}
+[data-mode='light'] .bx.ms.bs {
+  background: radial-gradient(45% 85% at 94% 0%, color-mix(in oklch, var(--gym) 13%, transparent), transparent 70%), var(--lg);
+} /* tighter + weaker: no flat pink */
+.bs .lead {
+  background: color-mix(in srgb, var(--gym) 14%, transparent);
+  color: var(--gym);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gym) 18%, transparent);
+}
+.bs .mnum > b {
+  text-shadow: 0 0 24px color-mix(in srgb, var(--gym) 45%, transparent);
+}
+.bs .mft2 .pri {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 16px -8px color-mix(in srgb, var(--gym) 70%, transparent);
+}
+.bs .mnum > span {
+  padding-bottom: 1px;
+}
+.bs .mnum > b {
+  font-variant-numeric: tabular-nums;
+}
+/* odometer reels: one window per digit, the column rolls up and lands on a spring */
+.bs .mnum > b {
+  display: inline-flex;
+  line-height: 1;
+  height: 1em;
+  margin-bottom: -0.1em;
+}
+.bs .mnum .dg {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask: linear-gradient(transparent, #000 9%, #000 91%, transparent);
+}
+.bs .mnum .reel {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--n) * -1em);
+  animation: reel calc(0.75s + var(--n) * 0.045s) var(--soft, cubic-bezier(0.2, 0.9, 0.3, 1.15)) calc(0.2s + var(--i) * 0.09s)
+    backwards;
+}
+.bs .mnum .reel i {
+  font-style: normal;
+  height: 1em;
+}
+@keyframes reel {
+  from {
+    translate: 0 0;
+  }
+}
+/* celebration: confetti bursts out of the number and rests behind it; the trophy pops in */
+.bs > .hd,
+.bs > .mft2 {
+  position: relative;
+  z-index: 1;
+}
+.bs .cf {
+  position: absolute;
+  right: 44px;
+  top: 28px;
+  pointer-events: none;
+}
+.bs .cf i {
+  position: absolute;
+  width: 4px;
+  height: 10px;
+  margin: -5px 0 0 -2px;
+  border-radius: 1.5px;
+  background: var(--text);
+  opacity: 0;
+  animation: fall 1.7s var(--dl) both;
+}
+.bs .cf i.r {
+  background: var(--gym);
+}
+.bs .cf i.d {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+}
+@keyframes fall {
+  /* up and out (ease-out), then gravity (ease-in) while it fades */
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 0.4;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  8% {
+    opacity: var(--o);
+    scale: 1;
+  }
+  32% {
+    translate: calc(var(--x) * 0.55) calc(var(--y) - 34px);
+    rotate: calc(var(--r) * 0.5);
+    opacity: var(--o);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  100% {
+    translate: var(--x) calc(var(--y) + 120px);
+    rotate: calc(var(--r) * 2);
+    opacity: 0;
+  }
+}
+/* the coin stands on its own: bigger than the other icons, no tile */
+.bs .lead.coin {
+  width: 52px;
+  height: 52px;
+  margin: -4px -2px -4px -4px;
+  background: none;
+  box-shadow: none;
+}
+.bs .lead.coin svg.coin {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+}
+.bs .s b {
+  color: var(--text);
+  font-weight: 600;
+}
+/* the bar: the small tiles' meter / segments, red with the sheen */
+.bs .bmeter,
+.bs .bsegs {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 11px;
+  margin: 12px 4px 0;
+}
+.bs .bmeter {
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  overflow: hidden;
+}
+.bs .bmeter b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gym) var(--sheen);
+  transform-origin: left;
+  animation: grow 1s cubic-bezier(0.2, 0.8, 0.3, 1) 0.25s backwards;
+}
+@keyframes grow {
+  from {
+    scale: 0.55 1;
+  }
+}
+.bs .bsegs {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 3px;
+}
+.bs .bsegs b {
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.bs .bsegs b.on {
+  background: var(--gym) var(--sheen);
+  animation: segin 0.35s ease-out calc(0.25s + var(--k) * 0.05s) backwards;
+}
+@keyframes segin {
+  from {
+    opacity: 0;
+  }
+}
+.bs .mft2 .pri .ico svg {
+  width: 17px;
+  height: 17px;
+}
+.bs .lead svg {
+  animation: tpop 0.8s var(--bouncy, cubic-bezier(0.3, 1.6, 0.5, 1)) 0.1s backwards;
+}
+@keyframes tpop {
+  from {
+    scale: 0.3;
+    rotate: -24deg;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bs .lead svg,
+  .bs .bmeter b,
+  .bs .bsegs b,
+  .bs .bsegs b.on {
+    animation: none;
+  }
+  .bs .cf {
+    display: none;
+  }
+}
+.bs .t {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ---- membership banner: the big red card (Steps red, ink follows) ---- */
+.bx.mb {
+  padding: 10px 10px 10px;
+  gap: 0;
+}
+.mb .lead {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--ri);
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+.mb .lead svg {
+  width: 26px;
+  height: 26px;
+}
+.mb .s {
+  color: var(--dim);
+}
+.mb .lead.bare {
+  background: rgba(0, 0, 0, 0.16);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  color: #fff;
+} /* a soft well pressed into the red, white ticket: same in both modes */
+:is(.mb, .bs) .mnum {
+  margin-left: auto;
+  align-self: flex-start;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 2px 4px 0 0;
+}
+:is(.mb, .bs) .mnum > b {
+  font: 800 46px/0.8 var(--display);
+  letter-spacing: -0.01em;
+}
+:is(.mb, .bs) .mnum > span {
+  font: 600 11.5px/1.1 var(--body);
+  color: var(--dim);
+}
+.mb > .meter {
+  margin: 12px 4px 0;
+}
+:is(.mb, .ms) .mx {
+  width: 38px;
+  height: 34px;
+  border-radius: 4px var(--ri) var(--ri) 4px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  transition:
+    scale 0.3s var(--snappy),
+    background 0.2s;
+}
+:is(.mb, .ms) .mx svg {
+  width: 14px;
+  height: 14px;
+  rotate: 45deg;
+}
+:is(.mb, .ms) .mx:active {
+  scale: 0.88;
+  background: color-mix(in srgb, var(--text) 26%, transparent);
+}
+.mb .meter {
+  height: 12px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.mb .meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text) var(--sheen);
+}
+/* Renew (ink pill, red text, the shared press) + what renewing costs */
+:is(.mb, .ms) .mft {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+:is(.mb, .ms) .rt {
+  position: relative;
+  overflow: hidden;
+  height: 34px;
+  padding: 0 16px 0 13px;
+  gap: 6px;
+  border-radius: var(--ri) 4px 4px var(--ri);
+}
+:is(.mb, .ms) .rt .ico {
+  display: grid;
+  transition:
+    rotate 0.55s var(--bouncy),
+    scale 0.35s var(--snappy);
+}
+:is(.mb, .ms) .rt svg {
+  width: 15px;
+  height: 15px;
+}
+:is(.mb, .ms) .rt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
+  background: radial-gradient(circle 46px at var(--px, 50%) var(--py, 50%), rgba(255, 255, 255, 0.16), transparent 75%);
+}
+:is(.mb, .ms) .rt.down::before {
+  opacity: 1;
+  transition-duration: 0.06s;
+}
+:is(.mb, .ms) .rt.down .ico {
+  rotate: -35deg;
+  scale: 0.88;
+}
+.sy.shake {
+  animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes shake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+
+/* ================= moments: temporary tiles =================
+     Appear above the tiles only when something needs you (or just happened). Not part of the layout:
+     swipe sideways to dismiss (fling with velocity), or act on them. Hidden while customizing. */
+.moments {
+  margin-top: 30px;
+}
+.moments[hidden] {
+  display: none;
+}
+.moments {
+  position: relative;
+}
+/* the deck: front card in flow, the rest absolutely behind it, sized to the front, peeking out below (scale from the bottom edge) */
+.mstack {
+  position: relative;
+  padding-bottom: 0;
+}
+.mstack[data-n='2'] {
+  padding-bottom: 9px;
+}
+.mstack[data-n='3'] {
+  padding-bottom: 18px;
+}
+.mstack > .moment {
+  position: relative;
+  z-index: 3;
+  touch-action: pan-y;
+  transform-origin: 50% 100%;
+}
+/* back cards keep their own surface under a cover cut from the large-tile graphite (deeper for the 3rd), so the peeks are uniform but not flat;
+     --cv (0 front … 1 back) drives the cover and the content together, so a card can be half revealed mid-swipe */
+@property --cv {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.mstack > .moment {
+  --cv: 0;
+  --dk: 0.2;
+}
+.mstack > .moment::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--cv);
+  background: linear-gradient(rgba(0, 0, 0, var(--dk)), rgba(0, 0, 0, var(--dk))), var(--lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.mstack > .moment > *,
+.mstack > .moment::after {
+  --cv: inherit;
+} /* registered as non-inheriting, so hand it down explicitly */
+.mstack > .moment > * {
+  opacity: calc(1 - var(--cv));
+}
+.mstack > .moment ~ .moment {
+  --cv: 1;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--fh);
+  z-index: 2;
+  pointer-events: none;
+  scale: 0.95;
+  translate: 0 9px;
+}
+.mstack > .moment ~ .moment ~ .moment {
+  --dk: 0.42;
+  z-index: 1;
+  scale: 0.9;
+  translate: 0 18px;
+}
+.mstack > .moment:first-child {
+  filter: drop-shadow(0 7px 9px rgba(0, 0, 0, 0.5));
+}
+.mstack > .moment:first-child {
+  touch-action: none;
+} /* any drag on the top banner removes it */
+.mstack > .moment:first-child {
+  transform-origin: 50% 160%;
+  transition: filter 0.3s var(--soft);
+}
+.mstack > .moment:first-child.drag {
+  cursor: grabbing;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.55));
+}
+[data-mode='light'] .mstack > .moment:first-child.drag {
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.18));
+}
+[data-mode='light'] .mstack > .moment {
+  --dk: 0.03;
+}
+[data-mode='light'] .mstack > .moment ~ .moment ~ .moment {
+  --dk: 0.08;
+}
+[data-mode='light'] .mstack > .moment::after {
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+[data-mode='light'] .mstack > .moment:first-child {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.14));
+}
+/* a moment is a banner, not a tile. ONE fixed layout for every moment; only the surface and the content change.
+       left:  source · time (small icon) / one sentence / one faint note        right: the key number (Barlow) over its unit
+       bottom-left, concentric: one action pill + × (dismiss)
+     Surfaces: the large-tile graphite gradient, or the Steps red gradient when urgent (.red). Problems (.bad) only tint the small icon. */
+.moment {
+  position: relative;
+  flex: 0 0 calc(100% - 26px);
+  scroll-snap-align: start;
+  padding: var(--pad-card);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-areas: 'k v' 't v' 'n v' 'f f';
+  column-gap: 16px;
+  min-height: 132px;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--lg);
+  box-shadow: var(--lg-edge);
+  color: var(--text);
+}
+.moment.red {
+  --text: var(--gym-ink);
+  --dim: color-mix(in srgb, var(--gym-ink) 78%, transparent);
+  --faint: color-mix(in srgb, var(--gym-ink) 62%, transparent);
+  background: var(--red);
+  box-shadow: var(--red-edge);
+}
+.moments.intro .mstack {
+  animation: rise var(--soft-d) var(--soft) both;
+  animation-delay: 380ms;
+}
+/* the key number: the one thing to read from across the room */
+.moment footer {
+  grid-area: f;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 calc(var(--r-card) - 14px - var(--pad-card)) calc(var(--r-card) - 14px - var(--pad-card));
+}
+.moment footer button {
+  height: 28px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font: 600 13px/1 var(--body);
+  transition:
+    scale var(--snappy-d) var(--snappy),
+    background 0.2s;
+}
+.moment footer button:active {
+  scale: 0.94;
+}
+.moment .mx {
+  width: 28px;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.moment .mx svg {
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+}
+.moment.drag {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moments.intro .mstack {
+    animation: none !important;
+  }
+}

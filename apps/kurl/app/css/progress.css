@@ -1,0 +1,509 @@
+/* Progress tab + its pages. Only layout glue: the parts themselves are Today's slab / facts / tiles, the Gym calendar and the Weight / Habits rows. */
+
+/* main: slab without the plate, so it's only as tall as its text */
+.prg .slab {
+  padding-bottom: 26px;
+}
+.prg .slab h1 {
+  font-size: 64px;
+}
+.prg .card {
+  margin-top: 16px !important;
+  border-radius: var(--r-card);
+  background: var(--s1);
+}
+.prg .mo {
+  padding: 8px 12px 14px;
+}
+.prg .cal a {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  font: 600 13px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: scale 0.25s var(--bouncy);
+}
+.prg .cal a.go {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 17%, transparent);
+}
+.prg .cal a.skip {
+  color: var(--gym);
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+}
+.prg .cal a:active {
+  scale: 0.9;
+}
+.prg .mm .cal i,
+.prg .cal i {
+  width: 34px;
+}
+.pcl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 4px 0;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.pcl span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pcl i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.pcl i.go {
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+}
+.pcl i.skip {
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+}
+.pcl i.fut {
+  box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.pcl b {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--dim);
+}
+.ptl {
+  margin-top: 12px !important;
+}
+
+/* headings + rows (Weight / Habits pages' grammar) */
+.prg h3.rh,
+.xh h3.rh,
+.pss h3.rh,
+.rnd h3.rh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 26px 4px 10px;
+  font: 600 14.5px/1 var(--body);
+}
+.prg h3.rh small,
+.xh h3.rh small,
+.pss h3.rh small,
+.rnd h3.rh small {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--faint);
+}
+.rha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rha .rp {
+  height: 28px;
+  padding: 0 11px 0 9px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.rha .rp svg {
+  width: 13px;
+  height: 13px;
+}
+.prg .rdl li,
+.pss .rdl li {
+  display: block;
+  padding: 0;
+  min-height: 0;
+}
+.prg .rdl li > a,
+.pss .rdl li {
+  display: grid;
+  grid-template-columns: 1fr auto 96px;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.prg .rdl.rns li > a {
+  grid-template-columns: 1fr 96px;
+}
+.prg .rdl.phb li > a {
+  grid-template-columns: 1fr auto;
+}
+.pss .rdl li {
+  grid-template-columns: 1fr auto;
+}
+.prg .rdl li > a:active {
+  opacity: 0.7;
+}
+.prg .hn b,
+.pss .hn b {
+  display: block;
+  font: 500 15px/1.25 var(--body);
+}
+.prg .hn small,
+.pss .hn small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.rdl .kg {
+  white-space: nowrap;
+}
+.rlog.lft {
+  --dn: var(--warn);
+  --up: var(--good);
+}
+.xcard .ch {
+  display: inline-grid;
+  place-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px;
+  font: 500 12.5px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.xcard .ch.up {
+  color: color-mix(in srgb, var(--good) 55%, var(--dim));
+  background: color-mix(in srgb, var(--good) 8%, color-mix(in srgb, var(--text) 4%, transparent));
+}
+.xcard .ch.dn {
+  color: color-mix(in srgb, var(--warn) 55%, var(--dim));
+  background: color-mix(in srgb, var(--warn) 7%, color-mix(in srgb, var(--text) 4%, transparent));
+}
+.rdl .ch.pr {
+  color: var(--text);
+  background: color-mix(in srgb, var(--gym) 20%, transparent);
+}
+.prg .rmore {
+  margin-top: 10px;
+}
+
+/* exercise history + run detail: top card = the large-tile graphite */
+.xcard {
+  padding: 16px;
+  border-radius: var(--r-xl);
+  background: var(--lg);
+  box-shadow: var(--lg-edge);
+}
+.xcard header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.xcard header small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.xcard .kg {
+  display: block;
+  margin-top: 6px;
+  font: 800 44px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.xcard .kg u {
+  margin-left: 5px;
+  text-decoration: none;
+  font: 500 15px/1 var(--body);
+  color: var(--dim);
+}
+.xcard .kg.big {
+  font-size: 56px;
+}
+.xcard header .ch {
+  margin-top: 2px;
+}
+.xch {
+  position: relative;
+  margin: 18px 0 0;
+}
+.xch svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.xch .ln {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 55%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.xch .ar {
+  fill: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.xch i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--s1) 70%, transparent);
+}
+.xch i.now {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--gym) var(--sheen);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--gym) 22%, transparent);
+}
+.xax {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 2px 0;
+  font-size: 11px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.xcard footer {
+  margin-top: 16px;
+  padding-top: 14px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.xcard .ksegs {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  height: 10px;
+}
+.xcard .ksegs b {
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.xcard .ksegs b.on {
+  background: var(--gym) var(--sheen);
+}
+.xcard footer p {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.xcard footer p b {
+  font-weight: 600;
+  color: var(--text);
+}
+.xs {
+  padding: 0 16px 4px;
+}
+.xs + .xs {
+  margin-top: 8px;
+}
+.xs header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 0 8px;
+}
+.xs header b {
+  font: 600 14px/1 var(--body);
+}
+.xs header small {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.xs ol {
+  list-style: none;
+}
+.rdl.xs li {
+  display: flex;
+  min-height: 44px;
+  padding: 0;
+  grid-template-columns: none;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 40px;
+  box-shadow: inset 0 1px 0 var(--line);
+  font-size: 13.5px;
+  color: var(--dim);
+}
+.xs .kg {
+  font-size: 19px !important;
+  color: var(--text);
+}
+
+/* past session + run: three joined cells (Gym card's validity strip) */
+.pdy {
+  margin: -4px 4px 14px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.pvl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+.pvl span {
+  padding: 10px 12px 11px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.pvl span:first-child {
+  border-radius: 16px 4px 4px 16px;
+}
+.pvl span:last-child {
+  border-radius: 4px 16px 16px 4px;
+}
+.pvl small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.pvl b {
+  display: block;
+  margin-top: 4px;
+  font: 700 22px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pvl b u {
+  margin-left: 3px;
+  text-decoration: none;
+  font: 400 11.5px/1 var(--body);
+  color: var(--faint);
+}
+.pvl.in {
+  margin-top: 16px;
+}
+.pmiss {
+  padding: 16px;
+}
+.pmiss b {
+  display: block;
+  font: 600 15px/1.2 var(--body);
+  color: var(--gym);
+}
+.pmiss small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+/* run detail */
+.rns1 {
+  padding: 14px 16px 16px;
+}
+.rns1 p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.rns1 .kg u {
+  margin-left: 4px;
+}
+.rns1 small {
+  font-size: 12.5px;
+  color: var(--faint);
+}
+.rns1 .meter {
+  display: block;
+  height: 10px;
+  margin-top: 12px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.rns1 .meter b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text) var(--sheen);
+}
+.rdl.spl li {
+  display: grid;
+  grid-template-columns: 22px 1fr 64px;
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+}
+.spl .sk {
+  font: 600 13px/1 var(--body);
+  color: var(--faint);
+}
+.spl .spb {
+  display: block;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  overflow: hidden;
+}
+.spl .spb b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--text) 60%, transparent);
+}
+.spl .kg {
+  font-size: 18px !important;
+}
+.src {
+  margin: 16px 4px 0;
+  font-size: 12px;
+  color: var(--faint);
+}
+
+/* add run sheet: Log weight + two fields */
+.arf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 18px;
+  width: 100%;
+}
+.arf label {
+  display: block;
+  padding: 10px 14px 11px;
+  border-radius: 4px 4px 4px 16px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  cursor: text;
+}
+.arf label + label {
+  border-radius: 4px 4px 16px 4px;
+}
+.arf small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.arf span {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.arf u {
+  text-decoration: none;
+  font-size: 12px;
+  color: var(--faint);
+}
+.arf input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: 700 22px/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--gym);
+}
+.arf span input {
+  width: auto;
+  field-sizing: content;
+  min-width: 1ch;
+  flex: none;
+}
+.arn .lwd {
+  min-height: 18px;
+}

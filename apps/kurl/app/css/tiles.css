@@ -1,0 +1,1269 @@
+/* ================= component: tiles =================
+     Everything under the plate is a tile. Two sizes: small (half width) and large (full width).
+     Edit mode (Edit tiles, or long-press a tile): drag to reorder, − removes, ⤢ switches size, + Add tile brings hidden ones back. Saved locally. */
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: dense;
+  gap: 12px;
+  margin-top: 30px;
+}
+.moments + #tilewrap .tiles {
+  margin-top: 18px;
+}
+.tile {
+  position: relative;
+  height: 152px;
+  padding: var(--pad-card);
+  border-radius: var(--r-card);
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    scale var(--snappy-d, 0.4s) var(--snappy, cubic-bezier(0.3, 1.3, 0.5, 1)),
+    box-shadow 0.25s;
+}
+.tile.l {
+  grid-column: span 2;
+}
+.tiles.intro .tile {
+  animation: rise var(--soft-d, 0.7s) var(--soft, cubic-bezier(0.16, 1, 0.3, 1)) both;
+  animation-delay: calc(420ms + var(--d, 0) * 55ms);
+}
+/* the tile shrinks only when the press is on its own surface; a press on a control inside (habit pill, Start / Add pill) shrinks that control instead */
+.tile:not(.edit *):active:not(:has(:is([data-h], .start):active)) {
+  scale: 0.975;
+}
+.tile .start {
+  transition: scale var(--snappy-d, 0.4s) var(--snappy, cubic-bezier(0.3, 1.3, 0.5, 1));
+}
+.tile .start:active {
+  scale: 0.95;
+}
+.tile header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 13px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.tile header .cnt {
+  margin-left: auto;
+  color: var(--text);
+}
+.tile .tb {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+}
+.tile.l .tb {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 14px;
+  align-items: end;
+}
+.tile .val {
+  font: 800 34px/0.95 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+.tile .val u {
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--dim);
+  margin-left: 2px;
+}
+.tile .sub {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.tile .bar {
+  display: block;
+  height: 5px;
+  margin-top: 10px;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  overflow: hidden;
+}
+.tile .bar b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text);
+}
+/* mini charts */
+.tile .night {
+  position: relative;
+  height: 26px;
+  border-radius: var(--r-in);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.tile .night .win {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-in);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 35%, transparent);
+}
+.tile .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.tile .days span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font: 700 12px var(--display);
+  color: var(--faint);
+}
+.tile .days i {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 22px;
+  border-radius: var(--r-tag);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 28%, transparent);
+}
+.tile .days .gym i {
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  box-shadow: none;
+}
+.tile .days .run i {
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+.tile .days .now {
+  color: var(--text);
+}
+.tile .days .now i {
+  box-shadow:
+    0 0 0 2px var(--s1),
+    0 0 0 3.5px var(--gym);
+}
+.tile .chips {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tile .segs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+.tile .segs i {
+  height: 5px;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.tile .segs i.on {
+  background: var(--text);
+}
+.tile .km {
+  position: relative;
+  height: 34px;
+}
+.tile .km .trk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 6px;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.tile .km .trk b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--r-bar);
+  background: var(--text);
+}
+.tile .km .run {
+  position: absolute;
+  top: 8px;
+  width: 10px;
+  height: 10px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--s1);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+/* colour: the one signal red, used only for "today" and "progress" marks */
+.tile .bar b,
+.tile .km .trk b,
+.tile .segs i.on {
+  background: var(--gym);
+}
+.tile .sub .warn {
+  color: var(--gym);
+  font-weight: 500;
+}
+
+.cat {
+  padding: 8px 4px 40px;
+}
+.cat h2 {
+  font: 800 30px var(--display);
+  text-transform: uppercase;
+  margin-top: 26px;
+}
+.cat .row {
+  display: grid;
+  grid-template-columns: 190px 171px 354px;
+  gap: 24px;
+  align-items: start;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.cat .meta b {
+  display: block;
+  font: 700 19px var(--display);
+  text-transform: uppercase;
+}
+.cat .meta small {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.cat .meta em {
+  display: inline-block;
+  margin-top: 10px;
+  font: normal 500 11.5px var(--body, Roboto);
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.cat .meta em.off {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--dim);
+}
+.cat .lbl {
+  display: block;
+  font-size: 12px;
+  color: var(--faint);
+  margin-bottom: 6px;
+}
+.cat .tiles {
+  margin: 0;
+}
+.cat .tiles.one {
+  grid-template-columns: 171px;
+}
+.cat .tiles.two {
+  grid-template-columns: 171px 171px;
+}
+.cat .t-x,
+.cat .t-sz {
+  display: none;
+}
+
+/* ---- surfaces: large = gradient, small = flat; Steps (small) is the red one ---- */
+:root,
+[data-mode='dark'] {
+  --lg: linear-gradient(158deg, #2a2a2a 0%, #181818 34%, #0d0d0d 100%);
+  --lg-edge: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --red: radial-gradient(140% 110% at 0% 0%, #ff6a52 0%, #ff3b30 38%, #c4121b 100%);
+  --red-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+[data-mode='light'] {
+  --lg: linear-gradient(158deg, #ffffff 0%, #f7f7f7 40%, #e4e4e4 100%);
+  --lg-edge: inset 0 1px 0 #fff, 0 0 0 1px rgba(0, 0, 0, 0.06), 0 10px 20px -16px rgba(0, 0, 0, 0.35);
+  --red: radial-gradient(140% 110% at 0% 0%, #e0283a 0%, #b80018 42%, #8a0012 100%);
+  --red-edge: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 20px -14px rgba(184, 0, 24, 0.5);
+}
+/* one shared sheen on every key mark: progress fills, today's mark, done ticks, primary pills */
+:root {
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 65%);
+}
+.tile {
+  overflow: hidden;
+}
+.tile .wmc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.tiles.edit .tile {
+  overflow: visible;
+}
+.tile header {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+.tile.l {
+  background: var(--lg);
+  box-shadow: var(--lg-edge);
+}
+.tile.red {
+  --text: var(--gym-ink);
+  --dim: color-mix(in srgb, var(--gym-ink) 74%, transparent);
+  --faint: color-mix(in srgb, var(--gym-ink) 58%, transparent);
+  color: var(--gym-ink);
+  background: var(--red);
+  box-shadow: var(--red-edge);
+}
+.tile.red .bar {
+  background: color-mix(in srgb, var(--gym-ink) 22%, transparent);
+}
+.tile.red .bar b {
+  background: var(--gym-ink);
+}
+/* watermark base (any tile can have one; placement lives in each tile's own block below) */
+.tile .wm {
+  position: absolute;
+  color: var(--text);
+  opacity: 0.075;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(to bottom left, #000 var(--wm-solid, 40%), transparent var(--wm-end, 95%));
+  mask: linear-gradient(to bottom left, #000 var(--wm-solid, 40%), transparent var(--wm-end, 95%));
+}
+.tile .wm svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tile.red .wm {
+  color: #000;
+  opacity: 0.16;
+}
+
+/* ================= tile kit: COMMON to every reworked tile (.tile.kit) =================
+     sentence-case title · big number · optional thick meter · one quiet caption line;
+     large = number column on the left, a 7-day pill chart (kit.week) taking the rest */
+.tile.kit header {
+  font: 600 14.5px/1 var(--body);
+  text-transform: none;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.tile.kit header .cnt {
+  font: 500 12.5px var(--body);
+  color: var(--dim);
+}
+.tile.kit .val {
+  letter-spacing: -0.012em;
+}
+.tile.kit.l .tb {
+  grid-template-columns: auto 1fr;
+  gap: 26px;
+} /* the week gets the width */
+.tile .meter {
+  display: block;
+  height: 11px;
+  margin-top: 11px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  overflow: hidden;
+}
+.tile .meter b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gym) var(--sheen);
+}
+.tile.red .meter {
+  background: color-mix(in srgb, var(--gym-ink) 18%, transparent);
+}
+.tile.red .meter b {
+  background: var(--gym-ink) var(--sheen);
+}
+.tile .cap {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tile .cap b {
+  font-weight: 500;
+  color: var(--dim);
+} /* the number a step brighter than its words */
+.tile .cap .late {
+  color: var(--gym);
+}
+/* kit.week: 7 equal columns, one pill each on a track of height --h; dashed reference lines with a label on the left (--lab wide); only today is red */
+.tile .wk {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 7), 1fr);
+  align-items: end;
+  padding-left: var(--lab, 18px);
+}
+.tile .wk span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font: 500 10.5px var(--body);
+  color: var(--faint);
+}
+.tile .wk .trk {
+  position: relative;
+  display: block;
+  width: var(--pw, 23px);
+  height: var(--h);
+}
+.tile .wk .trk i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+.tile .wk span.hit i {
+  background: color-mix(in srgb, var(--text) 62%, transparent);
+} /* hit the target that day (like a done run) */
+.tile .wk span.on {
+  color: var(--text);
+  font-weight: 600;
+}
+.tile .wk span.on i {
+  background: var(--gym) var(--sheen);
+}
+.tile .wk span.fut .trk {
+  height: 6px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 16%, transparent);
+} /* not yet: a small empty dot */
+.tile .ksegs {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  height: 11px;
+  margin-top: 11px;
+}
+.tile .ksegs b {
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.tile .ksegs b.on {
+  background: var(--gym) var(--sheen);
+}
+.tile .wk .tl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  border-top: 1.5px dashed color-mix(in srgb, var(--text) 26%, transparent);
+}
+.tile .wk .tl em {
+  position: absolute;
+  left: -2px;
+  top: -7px;
+  padding-right: 4px;
+  line-height: 12px;
+  background: var(--s1);
+  font: 500 10px var(--body);
+  font-style: normal;
+  color: var(--faint);
+}
+
+/* ================= tile kit: UNIQUE, one block per tile ================= */
+/* Steps: the red tile; footprints near the top-right edge, light fade */
+.tile[data-k='steps'] .wm {
+  width: 104px;
+  height: 104px;
+  right: -20px;
+  top: -16px;
+  rotate: -18deg;
+  --wm-solid: 55%;
+  --wm-end: 100%;
+}
+.tile.red[data-k='steps'] .wm {
+  opacity: 0.13;
+}
+.tile[data-k='steps'] .wk {
+  --lab: 18px;
+}
+/* Sleep: moon and stars pulled in from the corner, stronger fade; wider chart labels (11 pm / 6:30 am) */
+.tile[data-k='sleep'] .wm {
+  width: 96px;
+  height: 96px;
+  right: 8px;
+  top: -2px;
+  opacity: 0.065;
+  --wm-solid: 12%;
+  --wm-end: 80%;
+}
+.tile[data-k='sleep'] .wk {
+  --lab: 38px;
+  --pw: 13px;
+}
+/* Weight: the scales sit a little in from the top-right corner, faded toward the centre; kg labels on the chart */
+.tile[data-k='weight'] .wm {
+  width: 92px;
+  height: 92px;
+  right: -14px;
+  top: -10px;
+  rotate: -8deg;
+  opacity: 0.07;
+  --wm-solid: 20%;
+  --wm-end: 85%;
+}
+.tile[data-k='weight'] {
+  --lab: 50px;
+}
+.tile[data-k='weight'] .wk {
+  --pw: 10px;
+}
+.tile[data-k='weight'] .wline {
+  position: relative;
+}
+.tile[data-k='weight'] .wline svg {
+  position: absolute;
+  top: 0;
+  left: var(--lab);
+  width: calc(100% - var(--lab));
+  overflow: visible;
+  pointer-events: none;
+}
+.tile[data-k='weight'] .wline svg {
+  color: var(--text);
+  z-index: 0;
+}
+.tile[data-k='weight'] .wline .area {
+  fill: url(#w-area);
+}
+.tile[data-k='weight'] .tl.edge {
+  border-top-style: dotted;
+  border-top-color: color-mix(in srgb, var(--text) 18%, transparent);
+} /* max / min bound the range */
+.tile[data-k='weight'] .tl em {
+  font-variant-numeric: tabular-nums;
+}
+.tile[data-k='weight'] .tl:not(.edge) em {
+  color: var(--dim);
+  font-weight: 600;
+} /* avg a step brighter */
+.tile[data-k='weight'] .wline .ln {
+  fill: none;
+  stroke: color-mix(in srgb, var(--text) 45%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.tile[data-k='weight'] .wk .trk {
+  z-index: 2;
+} /* dots above the line */
+.tile[data-k='weight'] .wk .trk i {
+  background: color-mix(in srgb, var(--text) 85%, transparent);
+} /* the reading */
+.tile[data-k='weight'] .wk .trk i[style*='height:0px'] {
+  display: none;
+} /* no weigh-in that day: nothing, the line just passes */
+.tile[data-k='weight'] .wk span.on .trk i {
+  background: var(--gym) var(--sheen);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gym) 18%, transparent);
+}
+/* This week: day pills come from kit.days (common); a bit narrower, the caption column is wider */
+.tile[data-k='week'] .rdays {
+  --pw: 22px;
+}
+.tile[data-k='week'] .rdays .trk {
+  height: 54px;
+} /* no label row */
+.tile[data-k='week'] .rdays .trk i {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 5px;
+  box-sizing: border-box;
+  color: var(--dim);
+}
+.tile[data-k='week'] .rdays .trk i svg {
+  width: 12px;
+  height: 12px;
+}
+.tile[data-k='week'] .rdays .now i {
+  color: var(--gym-ink);
+}
+.tile[data-k='week'] .rdays .done i {
+  color: var(--bg);
+}
+/* Habits: a Material-style connected group, concentric with the card. The group sits 8 px in from the card's sides and bottom,
+     so its outer corners = card radius − 8 (Apple: inner = outer − gap); inner corners stay small. Rows share the height.
+     Done = all four corners go outer (the pill rounds off), the fill brightens a step, the tick fills (no red, no white). */
+.tile.kit[data-k='habits'] .tb {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+.tile[data-k='habits'] {
+  --hg: 8px;
+  --ro: calc(var(--r-card) - var(--hg));
+  --ri: 4px;
+  --hb: color-mix(in srgb, var(--text) 8%, transparent);
+  --hb-on: color-mix(in srgb, var(--text) 17%, transparent);
+}
+.tile.l[data-k='habits'] {
+  --hb: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.tile[data-k='habits'] .hlist {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: 3px;
+  min-height: 0;
+  margin: 10px calc(var(--hg) - var(--pad-card)) calc(var(--hg) - var(--pad-card));
+}
+.tile.s[data-k='habits'] .hlist {
+  grid-template-columns: 1fr;
+}
+.tile[data-k='habits'] .hrow {
+  --tk: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  --m: 0;
+  border-radius: calc(var(--r1) + (var(--ro) - var(--r1)) * var(--m)) calc(var(--r2) + (var(--ro) - var(--r2)) * var(--m))
+    calc(var(--r3) + (var(--ro) - var(--r3)) * var(--m)) calc(var(--r4) + (var(--ro) - var(--r4)) * var(--m));
+  will-change: scale;
+  padding: 0 12px 0 calc((var(--rh) - var(--tk)) / 2);
+  font: 500 13.5px/1 var(--body);
+  color: var(--text);
+  text-align: left;
+  background: var(--hb);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+/* per layout: row height (--rh, what the space gives) → tick size and its inset, so the tick sits evenly in its pill */
+.tile[data-k='habits'] .hlist.r2 {
+  --rh: 50px;
+}
+.tile[data-k='habits'] .hlist.r2 .hrow {
+  --tk: 24px;
+  font-size: 14.5px;
+  gap: 10px;
+}
+.tile[data-k='habits'] .hlist.r3 {
+  --rh: 32px;
+}
+.tile[data-k='habits'] .hlist.r3 .hrow {
+  --tk: 20px;
+}
+.tile[data-k='habits'] .hlist.r4 {
+  --rh: 23px;
+}
+.tile[data-k='habits'] .hlist.r4 .hrow {
+  --tk: 14px;
+  font-size: 12px;
+  gap: 6px;
+  padding-right: 8px;
+}
+/* press is physics (JS springs below): squash on touch, wobble back on release, corners morph on tick. CSS only lifts the fill */
+.tile[data-k='habits'] .hrow:active {
+  background: color-mix(in srgb, var(--text) 13%, transparent);
+  transition-duration: 0.08s;
+}
+.tile[data-k='habits'] .hrow.on:active {
+  background: color-mix(in srgb, var(--text) 21%, transparent);
+}
+.tile[data-k='habits'] .hrow span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile[data-k='habits'] .hrow i {
+  flex: none;
+  width: var(--tk);
+  height: var(--tk);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 30%, transparent);
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.tile[data-k='habits'] .hlist.r4 .hrow i {
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--text) 30%, transparent);
+}
+.tile[data-k='habits'] .hrow i svg {
+  width: 58%;
+  height: 58%;
+  color: var(--text);
+  scale: 0;
+  transition: scale var(--bouncy-d, 0.6s) var(--bouncy, cubic-bezier(0.3, 1.5, 0.5, 1));
+}
+.tile[data-k='habits'] .hrow.on {
+  --m: 1;
+  background: var(--hb-on);
+  color: var(--dim);
+}
+.tile[data-k='habits'] .hrow.on span {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.tile[data-k='habits'] .hrow.on i {
+  background: var(--gym) var(--sheen);
+  box-shadow: none !important;
+}
+.tile[data-k='habits'] .hrow.on i svg {
+  color: var(--gym-ink);
+} /* the one touch of colour: the tick fills red, the pill stays grey */
+.tile[data-k='habits'] .hrow.on i svg {
+  scale: 1;
+}
+/* small, 1 habit: one big toggle filling the tile (tick on top, name under) */
+.tile[data-k='habits'] .hlist.big {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.tile[data-k='habits'] .hlist.big .hrow {
+  --tk: 34px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 14px;
+  text-align: center;
+}
+/* no habits yet: one line, a hint, and the primary pill */
+.tile[data-k='habits'] .hnone {
+  margin-top: auto;
+}
+.tile[data-k='habits'] .hnone b {
+  display: block;
+  font: 600 17px/1.2 var(--body);
+}
+/* small: the checklist rises behind the top-right, faded toward the centre */
+.tile[data-k='habits'] .wm {
+  width: 100px;
+  height: 100px;
+  right: -16px;
+  top: -14px;
+  rotate: -6deg;
+  opacity: 0.075;
+  --wm-solid: 25%;
+  --wm-end: 90%;
+}
+.tile[data-k='habits'] .ksegs {
+  gap: calc(16px / var(--n));
+}
+/* Membership: ticket watermark tilted into the top-right; large = calendar of the membership so far */
+.tile[data-k='membership'] .wm {
+  width: 100px;
+  height: 100px;
+  right: -14px;
+  top: -14px;
+  rotate: -14deg;
+  opacity: 0.07;
+  --wm-solid: 25%;
+  --wm-end: 90%;
+}
+.tile.l[data-k='membership'] .cap + .cap {
+  margin-top: 3px;
+}
+/* the month as rows of day pills, same states as the day pills on the other tiles:
+     went = solid · today = red · skipped = red outline (like a missed run) · still to come = outline · weekend / before the membership = faint number */
+.tile[data-k='membership'] .mcal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px 3px;
+  width: 100%;
+  max-width: 190px;
+  justify-self: end;
+}
+.tile[data-k='membership'] .mcal i {
+  display: grid;
+  place-items: center;
+  height: 17px;
+  border-radius: var(--r-pill);
+  font: 500 10px/1 var(--body);
+  font-style: normal;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.tile[data-k='membership'] .mcal i.go {
+  background: color-mix(in srgb, var(--text) 80%, transparent);
+  color: var(--bg);
+  font-weight: 600;
+  background-image: var(--sheen);
+}
+.tile[data-k='membership'] .mcal i.now {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+  font-weight: 600;
+}
+.tile[data-k='membership'] .mcal i.skip {
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+  color: var(--gym);
+  font-weight: 600;
+}
+.tile[data-k='membership'] .mcal i.fut {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent);
+  color: var(--dim);
+}
+.tile[data-k='membership'] .mcal i:is(.pre, .off) {
+  opacity: 0.6;
+}
+/* Running goals (5K, 10K, half, full): the shoe kicks in from the right */
+.tile[data-k^='run'] .wm {
+  width: 100px;
+  height: 100px;
+  right: -18px;
+  top: 6px;
+  rotate: -12deg;
+  --wm-solid: 35%;
+  --wm-end: 95%;
+}
+.tile[data-k^='run'] header .cnt {
+  font: 500 12px var(--body);
+  color: var(--dim);
+}
+/* meter like Steps, but chalk instead of red (red stays for today's marks) */
+.tile[data-k^='run'] .meter b {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 62%), color-mix(in srgb, var(--text) 78%, #000);
+} /* the Steps sheen, on chalk */
+[data-mode='light'] .tile[data-k^='run'] .meter b {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 62%), var(--text);
+}
+/* Start plan: a pill in the bottom-left corner, concentric with the card (like the moment actions) */
+.tile .start {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 15px;
+  margin: 10px 0 calc(var(--r-card) - 15px - var(--pad-card)) calc(var(--r-card) - 15px - var(--pad-card));
+  border-radius: var(--r-pill);
+  color: var(--bg);
+  font: 600 13px/1 var(--body);
+  white-space: nowrap;
+  background: var(--text) var(--sheen);
+}
+/* small tile: the pill spans the card, same concentric inset on both sides */
+.tile.s .start {
+  align-self: stretch;
+  justify-content: center;
+  margin-right: calc(var(--r-card) - 15px - var(--pad-card));
+}
+.tile.l[data-k^='run'] .tb {
+  gap: 18px;
+}
+.tile.l[data-k^='run'] .tb > div:first-child {
+  display: flex;
+  flex-direction: column;
+}
+/* kit.days (common: running goals, This week):  target on top, pill height = minutes, day under it.
+     done = solid, today = red, to come = outline, missed = red outline, rest = small dot */
+.tile .rdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-self: end;
+  min-width: 0;
+}
+.tile .rdays span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.tile .rdays .trk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 69px;
+} /* the target rides on top of its pill */
+.tile .rdays .trk i {
+  width: var(--pw, 24px);
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 26%, transparent);
+}
+.tile .rdays em {
+  font: 500 10.5px var(--body);
+  font-style: normal;
+  color: var(--faint);
+}
+.tile .rdays small {
+  font: 500 9.5px/1 var(--body);
+  color: var(--dim);
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.tile .rdays .done i {
+  background: color-mix(in srgb, var(--text) 80%, transparent);
+  box-shadow: none;
+}
+.tile .rdays .now i {
+  background: var(--gym) var(--sheen);
+  box-shadow: none;
+}
+.tile .rdays .now :is(em, small) {
+  color: var(--text);
+  font-weight: 600;
+}
+.tile .rdays .miss i {
+  box-shadow: inset 0 0 0 1.5px var(--gym);
+}
+.tile .rdays .miss small {
+  color: var(--gym);
+  text-decoration: line-through;
+}
+/* rest: a short round pill with faint diagonal hatching = "nothing planned", quieter than any run */
+.tile .rdays .rest i {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 13%, transparent) 0 1.5px, transparent 1.5px 5px);
+}
+.tile .rdays .rest small {
+  color: var(--faint);
+}
+
+/* tile details for the new data */
+.tile.l .tb > div > .sub + .sub {
+  margin-top: 2px;
+  color: var(--faint);
+}
+.tile .nights {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  padding: 3px 0;
+}
+.tile .nights .win {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow:
+    inset 1px 0 0 color-mix(in srgb, var(--text) 25%, transparent),
+    inset -1px 0 0 color-mix(in srgb, var(--text) 25%, transparent);
+}
+.tile .nights span {
+  position: relative;
+  height: 5px;
+}
+.tile .nights span i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-bar);
+  background: color-mix(in srgb, var(--text) 40%, transparent);
+}
+.tile .nights span.late i {
+  background: color-mix(in srgb, var(--gym) 55%, transparent);
+}
+.tile .nights span.now i {
+  background: var(--text);
+}
+.tile .nights span.now.late i {
+  background: var(--gym);
+}
+.tile .km .wk {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  right: 0;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.tile .tb,
+.tile header {
+  position: relative;
+}
+/* − sits ON the card: centred on the top-left corner's curve, ringed in the page colour so it reads as a badge over the edge */
+.tile .t-x,
+.tile .t-sz {
+  position: absolute;
+  z-index: 3;
+  display: none;
+  place-items: center;
+  border-radius: var(--r-pill);
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--snappy-d, 0.4s) var(--snappy, cubic-bezier(0.3, 1.3, 0.5, 1));
+}
+.tile .t-x:active,
+.tile .t-sz:active {
+  scale: 0.86;
+}
+.tile .t-x {
+  width: 24px;
+  height: 24px;
+  top: -9px;
+  left: -9px;
+  color: var(--xc);
+  background: var(--xb);
+  box-shadow:
+    0 0 0 2.5px var(--bg),
+    0 3px 8px -3px rgba(0, 0, 0, 0.45);
+  transition:
+    scale var(--snappy-d, 0.4s) var(--snappy, cubic-bezier(0.3, 1.3, 0.5, 1)),
+    color 0.15s,
+    background 0.15s;
+}
+/* badge colours resolved on the grid from page tokens, so the red tile's own --text can't leak in */
+.tiles {
+  --xc: var(--dim);
+  --xb: color-mix(in srgb, var(--text) 16%, var(--s1));
+}
+[data-mode='light'] .tiles {
+  --xb: color-mix(in srgb, var(--text) 10%, var(--s1));
+}
+.tile .t-x:active,
+.tile .t-x:hover {
+  color: #fff;
+  background: var(--gym);
+}
+.tile .t-x svg {
+  width: 12px;
+  height: 12px;
+}
+.tile .t-x::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+/* resize stays inside, concentric with the top-right corner (30 px → 22 − 15 = 7 px in); solid chalk so it never hides on any surface */
+.tile .t-sz {
+  width: 30px;
+  height: 30px;
+  top: calc(var(--r-card) - 15px);
+  right: calc(var(--r-card) - 15px);
+  color: var(--bg);
+  background: var(--sheen), var(--text);
+  box-shadow: 0 4px 12px -3px rgba(0, 0, 0, 0.55);
+}
+.tile .t-sz svg {
+  width: 15px;
+  height: 15px;
+}
+[data-mode='light'] .tile .t-sz {
+  box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.3);
+}
+.tile.red .t-sz {
+  color: var(--gym);
+  background: #fff;
+}
+.tile header {
+  transition: padding var(--snappy-d) var(--snappy);
+}
+.tiles.edit .tile {
+  cursor: grab;
+  touch-action: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent);
+}
+.tiles.edit .tile .tb,
+.tiles.edit .tile header {
+  pointer-events: none;
+}
+.tiles.edit .tile .t-x,
+.tiles.edit .tile .t-sz {
+  display: grid;
+  animation: pop var(--bouncy-d, 0.6s) var(--bouncy, cubic-bezier(0.3, 1.5, 0.5, 1)) both;
+}
+.tiles.edit .tile header .cnt {
+  visibility: hidden;
+}
+.tiles.edit .tile header {
+  padding-left: 12px;
+} /* clears the − badge */
+.tiles.edit .tile.lift {
+  z-index: 5;
+  cursor: grabbing;
+  scale: 1.04;
+  box-shadow:
+    inset 0 0 0 1.5px var(--text),
+    0 20px 40px -12px rgba(0, 0, 0, 0.55);
+  transition:
+    scale var(--snappy-d, 0.4s) var(--snappy, cubic-bezier(0.3, 1.3, 0.5, 1)),
+    box-shadow 0.25s;
+}
+.tiles.edit .tile.lift .t-x {
+  box-shadow:
+    0 0 0 2.5px var(--bg),
+    0 3px 8px -3px rgba(0, 0, 0, 0.45);
+}
+.tile.pop {
+  animation: pop var(--bouncy-d, 0.6s) var(--bouncy, cubic-bezier(0.3, 1.5, 0.5, 1));
+}
+@keyframes pop {
+  from {
+    scale: 0.85;
+    opacity: 0.4;
+  }
+}
+.tile.out {
+  scale: 0.85;
+  opacity: 0;
+  transition:
+    scale 0.22s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.18s;
+}
+
+/* quiet entry point under the grid */
+.custom {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.custom button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--faint);
+  border-radius: var(--r-pill);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.custom button:hover {
+  color: var(--text);
+}
+.custom button:active {
+  background: var(--s1);
+}
+.custom svg {
+  width: 14px;
+  height: 14px;
+}
+/* edit toolbar: takes the nav's place. a round + on its own, then Reset | Done as one
+     M3 connected group (48 px, outer 24, inner 8, 2 px seam). Tonal = secondary (chalk on surface), filled chalk = primary.
+     Press: state layer + ripple, the key widens and its inner corners round off (spring back on release). */
+.ebar {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  bottom: 22px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition:
+    translate var(--soft-d, 0.7s) var(--soft, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 0.25s;
+}
+.ebar.hide {
+  translate: -50% 140%;
+  opacity: 0;
+  pointer-events: none;
+}
+.ebar .grp {
+  display: flex;
+  gap: 2px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+[data-mode='light'] .ebar .grp,
+[data-mode='light'] .ebar .add {
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.14));
+}
+.ebar button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  white-space: nowrap;
+  font: 500 14.5px/1 var(--body);
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-radius 0.45s var(--bouncy),
+    padding 0.45s var(--bouncy);
+}
+.ebar button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 0.15s;
+} /* M3 state layer */
+.ebar button:hover::before {
+  opacity: 0.08;
+}
+.ebar button:active::before {
+  opacity: 0.1;
+}
+.ebar button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.ebar .ton {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 16%, var(--s1));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent);
+}
+[data-mode='light'] .ebar .ton {
+  background: color-mix(in srgb, var(--text) 9%, var(--s1));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+.ebar .pri {
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+  font-weight: 600;
+}
+.ebar .add {
+  width: 48px;
+  border-radius: 24px;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.ebar .add svg {
+  width: 20px;
+  height: 20px;
+}
+.ebar .add:active {
+  border-radius: 16px;
+  transition-duration: 0.18s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.ebar .grp button {
+  padding: 0 20px 0 16px;
+}
+.ebar .grp button:first-child {
+  border-radius: 24px 8px 8px 24px;
+}
+.ebar .grp button:last-child {
+  border-radius: 8px 24px 24px 8px;
+  padding-right: 22px;
+}
+.ebar .grp button:active {
+  border-radius: 24px;
+  padding-inline: 24px 22px;
+  transition-duration: 0.18s;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.ebar .grp button:last-child:active {
+  padding-inline: 20px 26px;
+}
+.ebar button.pri {
+  padding: 0 20px;
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.7);
+}

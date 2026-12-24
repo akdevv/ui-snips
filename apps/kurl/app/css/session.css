@@ -1,0 +1,2323 @@
+/* ================= screens: session (overview → workout → rest → summary) =================
+     Overview: everything you'll do, then Start (the gym-fence check lives on that button, not on the Today plate).
+     Workout: one exercise at a time: media, name, plan, sets you can edit. Logging the last set moves on by itself.
+     Rest: full screen; the colour drains downward as time runs out. Summary: the top half changes with the result. */
+/* main is transformed (Vaul's background scale), so a fixed dock inside it would scroll with it: these screens scroll themselves instead */
+.ov,
+.wo,
+.res {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.ib {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--text);
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: scale var(--snappy-d) var(--snappy);
+  -webkit-tap-highlight-color: transparent;
+}
+.ib:active {
+  scale: 0.9;
+}
+.ib svg {
+  width: 20px;
+  height: 20px;
+}
+.cta {
+  height: 58px;
+  border-radius: var(--r-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  background: var(--text) var(--sheen);
+  color: var(--bg);
+  font: 800 21px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.7);
+  transition:
+    scale var(--snappy-d) var(--snappy),
+    background 0.25s,
+    color 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.cta:active {
+  scale: 0.97;
+}
+.cta svg {
+  width: 20px;
+  height: 20px;
+}
+.cta.off {
+  background: var(--s2);
+  color: var(--faint);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cta.shake {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+/* bottom dock = the nav's spot: same floor scrim, and the button is the nav's size (4 × 62 + 2 × 5 = 258 × 60), 20 px from the bottom */
+.dock {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 150px;
+  display: grid;
+  align-content: end;
+  gap: 12px;
+  padding: 0 20px 20px;
+  background: var(--floor);
+  pointer-events: none;
+}
+.dock > * {
+  pointer-events: auto;
+}
+.dock {
+  justify-items: stretch;
+}
+:is(.dock, .wdock) .cta {
+  height: 56px;
+  font: 600 16.5px/1 var(--body);
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+:is(.dock, .wdock) .cta {
+  gap: 9px;
+}
+:is(.dock, .wdock) .cta svg {
+  width: 16px;
+  height: 16px;
+  margin-left: -4px;
+} /* icon nudged so icon + label sit optically centred */
+.dock .why {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: var(--faint);
+}
+.dock .why svg {
+  width: 13px;
+  height: 13px;
+}
+.dock .why b {
+  font-weight: 500;
+  color: var(--dim);
+}
+
+/* ---- overview ---- */
+/* overview = Today's grammar: the same slab (title, facts, glow: red in the gym, grey away) with the plate rolled away,
+     then tiles: the exercises in a large tile (graphite) as a connected pill group like Habits, the run as a small-tile style card with a watermark. */
+.ov {
+  padding: 40px 20px 116px;
+} /* bottom: clears the Start button (20 + 56) with 40 px to spare */
+:is(.ov, .spg) .slab {
+  padding-bottom: 30px;
+}
+:is(.ov, .spg) .slab .top {
+  gap: 12px;
+  justify-content: flex-start;
+}
+:is(.ov, .spg) .slab .top .wk {
+  margin-left: auto;
+}
+:is(.ov, .spg) .slab .back {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -11px 0 -11px -4px;
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    scale var(--snappy-d) var(--snappy),
+    background 0.2s;
+}
+:is(.ov, .spg) .slab .back:hover {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+:is(.ov, .spg) .slab .back:active {
+  scale: 0.9;
+}
+:is(.ov, .spg) .slab .back svg {
+  width: 17px;
+  height: 17px;
+}
+.ov .tile {
+  height: auto;
+  margin-top: 12px;
+}
+.ov .tile:active {
+  scale: 1 !important;
+} /* 12 = Today's tile gap */
+.ov .slab + .xl {
+  margin-top: 20px;
+}
+/* exercises: one connected group straight on the page (no outer card): pills 3 px apart, outer corners = card radius, inner 4 */
+.xl {
+  list-style: none;
+  display: grid;
+  gap: 3px;
+}
+.xl li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 58px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 4px;
+  background: var(--s1);
+}
+.xl li:first-child {
+  border-top-left-radius: var(--r-card);
+  border-top-right-radius: var(--r-card);
+}
+.xl li:last-child {
+  border-bottom-left-radius: var(--r-card);
+  border-bottom-right-radius: var(--r-card);
+}
+/* icon tile = Today's facts icon, a size up */
+.xl .ix {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+.xl .ix svg {
+  width: 18px;
+  height: 18px;
+}
+.xl .nm {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+.xl .tg {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.xl .tg b {
+  font-weight: 500;
+  color: var(--dim);
+}
+.xl .wt {
+  font: 700 17px/1 var(--display);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.xl .wt u {
+  text-decoration: none;
+  font: 400 11.5px var(--body);
+  color: var(--faint);
+  margin-left: 3px;
+}
+.xl .wt.bw {
+  font: 400 12px var(--body);
+  color: var(--faint);
+}
+/* the run: large-tile graphite surface; left = number + what, right = a chalk badge (the moments' hero badge), sync line at the bottom */
+.ov .runt {
+  height: auto;
+}
+/* compact: tile-size number, one quiet details line, runner as a faded watermark (like the small tiles) */
+.runt .val {
+  margin-top: 14px;
+}
+.runt .val u {
+  margin-left: 4px;
+}
+.runt .meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.runt .meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  box-shadow: -1px 0 0 color-mix(in srgb, var(--text) 18%, transparent);
+}
+.runt .meta span:first-child {
+  padding-left: 0;
+  box-shadow: none;
+}
+.runt .meta .z {
+  color: var(--text);
+  font-weight: 500;
+}
+.runt .meta .z i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gym);
+}
+/* watermark: bottom-right, bigger, fading toward the card's centre (mask runs bottom-right → top-left) */
+.runt .wm {
+  width: 150px;
+  height: 150px;
+  right: -24px;
+  bottom: -30px;
+  top: auto;
+  rotate: -8deg;
+  opacity: 0.08;
+  -webkit-mask: linear-gradient(to top left, #000 18%, transparent 78%);
+  mask: linear-gradient(to top left, #000 18%, transparent 78%);
+}
+/* dashed rule: 4 px dashes, 4 px gaps, hairline */
+.runt .sync {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 11px;
+  font-size: 12px;
+  color: var(--faint);
+  background: linear-gradient(to right, color-mix(in srgb, var(--text) 22%, transparent) 50%, transparent 0) top left / 8px 1px
+    repeat-x;
+}
+.runt .sync svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+/* ---- Today ↔ Overview: one continuous move. The header never jumps: same slab, same title, same facts.
+     Out of Today: the plate rolls off, the tiles sink, the nav drops. Into Overview: the slab folds up to its new height,
+     a back arrow grows in and nudges the date over, the exercises rise one by one on a spring, the run card follows, Start slides up.
+     Back: the list drops away, the slab unfolds, the plate rolls back in, the tiles rise. */
+.page.leaving .moments,
+.page.leaving #tilewrap,
+.page.leaving .lock {
+  animation: sink 0.36s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+}
+@keyframes sink {
+  to {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+.ov.from-today .slab {
+  animation: fold var(--soft-d) var(--soft) both;
+}
+@keyframes fold {
+  from {
+    padding-bottom: 122px;
+  }
+}
+.ov.from-today .slab .rise {
+  animation: none;
+}
+.ov.from-today .slab .back {
+  animation: backin var(--snappy-d) var(--snappy) 0.12s both;
+}
+@keyframes backin {
+  from {
+    width: 0;
+    margin-left: 0;
+    margin-right: -12px;
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+.ov.from-today .xl {
+  animation: none;
+}
+.ov.from-today .xl li {
+  animation: lift var(--soft-d) var(--soft) both;
+  animation-delay: calc(140ms + var(--i) * 42ms);
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+    scale: 0.94;
+  }
+}
+.ov.from-today .runwrap {
+  animation: lift var(--soft-d) var(--soft) 0.46s both;
+}
+.ov.from-today .dock {
+  animation: fade 0.4s ease-out 0.2s both;
+}
+.ov.from-today .dock .cta {
+  animation: dockup var(--bouncy-d) var(--bouncy) 0.34s both;
+}
+@keyframes dockup {
+  from {
+    translate: 0 110px;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.ov.leaving .xl li {
+  animation: sink 0.3s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  animation-delay: calc((6 - var(--i)) * 18ms);
+}
+.ov.leaving .runwrap {
+  animation: sink 0.26s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+}
+.ov.leaving .dock {
+  animation: sink 0.26s cubic-bezier(0.5, 0, 0.9, 0.4) both;
+}
+.ov.leaving .slab .back {
+  animation: backin 0.25s ease-in reverse both;
+}
+.page.from-ov .slab {
+  animation: unfold var(--soft-d) var(--soft) both;
+}
+@keyframes unfold {
+  from {
+    padding-bottom: 30px;
+  }
+}
+.page.from-ov .slab .rise {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov *,
+  .ov .slab,
+  .page.leaving *,
+  .page.from-ov .slab {
+    animation: none !important;
+  }
+}
+.alldone .runt {
+  margin-top: 40px;
+  text-align: left;
+  height: auto;
+}
+
+/* ---- workout: plain page (no glow). Quiet top bar, the media on a large-tile card, name + facts, the sets group, a nav-style action bar. ---- */
+.wo {
+  padding: 50px 20px 120px;
+}
+/* top: one row, three items on a 44 px line: clock (left) · progress dots (true centre: 1fr auto 1fr grid) · Quit (right) */
+.wbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 44px;
+}
+.wbar .clock {
+  justify-self: start;
+}
+.wbar .endb {
+  justify-self: end;
+}
+.prog {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+}
+.prog i {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--text) 20%, transparent);
+  transition:
+    width var(--bouncy-d) var(--bouncy),
+    background 0.3s;
+}
+.prog i.done {
+  background: color-mix(in srgb, var(--text) 70%, transparent);
+}
+.prog i.now {
+  width: 18px;
+  background: var(--text);
+}
+.prog i.skip {
+  background: none;
+  box-shadow: inset 0 0 0 1.25px color-mix(in srgb, var(--text) 30%, transparent);
+}
+/* clock: the dock's frosted glass pill (same blur, rim and drop shadow as the list button), white digits with a quieter colon.
+     In front, a thin ring that sweeps once a minute: quiet proof the clock is running. Greys and white only. */
+.clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 16px 0 13px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--s1) 58%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text) 9%, transparent),
+    0 14px 30px -14px rgba(0, 0, 0, 0.6);
+  font: 700 22px/1 var(--display);
+  color: var(--text);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'lnum' 1;
+  letter-spacing: 0.01em;
+}
+[data-mode='light'] .clock {
+  background: color-mix(in srgb, var(--s1) 72%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 #fff,
+    0 12px 26px -14px rgba(0, 0, 0, 0.28);
+}
+.clock b {
+  min-width: 3.4ch;
+  display: flex;
+  justify-content: flex-end;
+}
+.clock b i {
+  font-style: normal;
+  color: var(--faint);
+  margin: 0 1px;
+  translate: 0 -0.06em;
+}
+/* hourglass: line glass + filled sand, turns over once a minute (quick spring flip, then still) */
+.clock .hg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--dim);
+  animation: flip 60s infinite;
+}
+.clock .hg svg {
+  width: 100%;
+  height: 100%;
+}
+.clock .hg .gl {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clock .hg .sd {
+  fill: currentColor;
+}
+@keyframes flip {
+  0%,
+  98.6% {
+    rotate: 0deg;
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  100% {
+    rotate: 180deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clock .hg {
+    animation: none;
+  }
+}
+/* Quit / Finish: flat signal red with the shared top sheen, white label, a small × */
+.endb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 19px 0 15px;
+  border-radius: var(--r-pill);
+  font: 600 15px/1 var(--body);
+  color: #fff;
+  background: var(--gym) var(--sheen);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition:
+    scale var(--snappy-d) var(--snappy),
+    filter 0.2s;
+}
+.endb svg {
+  width: 14px;
+  height: 14px;
+}
+.endb:hover {
+  filter: brightness(1.06);
+}
+.endb:active {
+  scale: 0.94;
+}
+/* media card: the large-tile graphite surface, the exercise icon standing in it (placeholder for the 3D loop) */
+.stage {
+  position: relative;
+  height: 200px;
+  margin-top: 14px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--lg);
+  box-shadow: var(--lg-edge);
+}
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(50% 45% at 50% 52%, color-mix(in srgb, var(--text) 7%, transparent), transparent);
+}
+.stage .fig {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  color: var(--text);
+  animation: rep 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.stage .fig svg {
+  width: 100%;
+  height: 100%;
+}
+.stage .shd {
+  position: absolute;
+  left: 50%;
+  top: 73%;
+  width: 100px;
+  height: 14px;
+  margin-left: -50px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), transparent);
+  animation: shd 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+[data-mode='light'] .stage .shd {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.18), transparent);
+}
+@keyframes rep {
+  50% {
+    translate: 0 -16px;
+  }
+}
+@keyframes shd {
+  50% {
+    scale: 0.72;
+    opacity: 0.55;
+  }
+}
+.stage figcaption {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+/* header: a quiet eyebrow (where you are · muscles), the name, then the plan as three facts (number bright, word dim, hairline dividers) */
+.wo .xh {
+  margin-top: 20px;
+  padding: 0 2px;
+}
+.wo .xh h1 {
+  font: 800 36px/0.95 var(--display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  letter-spacing: -0.005em;
+}
+.wo .xh .facts {
+  --ink: var(--text);
+  margin-top: 12px;
+}
+/* sets: one connected group (outer corners 26, inner 4, 3 px apart). Every row opens in place (tap its header; tap again to close).
+     The open row lifts out of the group: 6 px of space around it, all corners round to 20, a step lighter; its body grows open
+     (grid rows 0fr → 1fr) and the steppers fade/slide in a beat later. "Add set" is its own dashed pill under the group. */
+.sets {
+  margin-top: 18px;
+}
+.sets .sl {
+  height: auto;
+  margin-top: 0;
+} /* .sl is also the location slider */
+.sl {
+  --ro: 26px;
+  --ri: 4px;
+  display: grid;
+  gap: 3px;
+}
+.srow {
+  border-radius: var(--ri);
+  background: var(--s1);
+  transition:
+    border-radius 460ms var(--soft),
+    margin 460ms var(--soft),
+    background 0.3s;
+}
+.sl > .srow:first-child {
+  border-top-left-radius: var(--ro);
+  border-top-right-radius: var(--ro);
+}
+.sl > .srow:last-child {
+  border-bottom-left-radius: var(--ro);
+  border-bottom-right-radius: var(--ro);
+}
+.sl > .srow.on {
+  margin: 6px 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--text) 7%, var(--s1));
+}
+.sl > .srow.on:first-child {
+  margin-top: 0;
+  border-top-left-radius: var(--ro);
+  border-top-right-radius: var(--ro);
+}
+.sl > .srow.on:last-child {
+  margin-bottom: 0;
+  border-bottom-left-radius: var(--ro);
+  border-bottom-right-radius: var(--ro);
+}
+.sohd {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 8px 0 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.sohd:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--gym);
+  border-radius: inherit;
+}
+.srow .no {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 13px/1 var(--display);
+  font-style: normal;
+  color: var(--dim);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 22%, transparent);
+  transition:
+    box-shadow 0.3s,
+    color 0.3s;
+}
+.srow.done .no {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+  box-shadow: none;
+}
+.srow .no svg {
+  width: 12px;
+  height: 12px;
+}
+.srow.cur:not(.done) .no {
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+.srow .sv {
+  font: 700 19px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+.srow .sv u {
+  text-decoration: none;
+  font: 400 12px var(--body);
+  color: var(--faint);
+  margin: 0 5px 0 2px;
+}
+.srow:not(.done):not(.cur) .sv {
+  color: var(--dim);
+}
+.sohd .end {
+  display: flex;
+  align-items: center;
+}
+.srow .chev {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}
+.srow .rm {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+}
+.srow .rm i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+/* × press, Android style: a soft round state layer grows behind the 22 px dot and the dot warms to red; no shrink. */
+.srow .rm {
+  position: relative;
+  isolation: isolate;
+  transition: opacity 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.srow .rm::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gym) 14%, transparent);
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.25s ease-out,
+    scale 0.3s cubic-bezier(0.2, 0, 0, 1);
+}
+.srow .rm:active::before {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 0.12s;
+}
+.srow .rm:hover i,
+.srow .rm:active i {
+  background: color-mix(in srgb, var(--gym) 22%, transparent);
+  color: var(--gym);
+}
+.srow .rm svg {
+  width: 10px;
+  height: 10px;
+}
+.srow.on .rm {
+  opacity: 0;
+  pointer-events: none;
+}
+.srow .chev svg {
+  width: 14px;
+  height: 14px;
+  rotate: 90deg;
+  transition: rotate 460ms var(--soft);
+}
+.srow.on .chev svg {
+  rotate: -90deg;
+}
+.srow .body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 460ms var(--soft);
+}
+.srow.on .body {
+  grid-template-rows: 1fr;
+}
+.srow .in {
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 8px;
+}
+.srow .in > * {
+  opacity: 0;
+  translate: 0 -8px;
+  transition:
+    opacity 0.18s,
+    translate 460ms var(--soft);
+}
+.srow.on .in > * {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: 0.07s, 0.04s;
+}
+.srow .stps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.srow.one .stps {
+  grid-template-columns: 1fr;
+}
+.srow .lastl {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 12px;
+  font-size: 12.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.srow .lastl b {
+  font-weight: 500;
+  color: var(--dim);
+}
+.srow .lastl button {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.addset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin: 12px auto 0;
+  padding: 0 14px 0 11px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.addset svg {
+  width: 12px;
+  height: 12px;
+}
+.addset:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+}
+.addset {
+  transition:
+    border-radius 420ms var(--bouncy),
+    background 0.2s,
+    color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.addset:active {
+  border-radius: 10px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 11%, transparent);
+  transition-duration: 160ms;
+}
+/* stepper = a pill well with two keys at its ends and the value between.
+     Keys: outer corners follow the capsule (24 = 30 − 6 inset, concentric), inner corners tighter (10). Press = the key squashes toward
+     the wall it sits against, then springs back with a little overshoot. The value column has a fixed height and clips: the old number
+     slides out as the new one slides in (with a touch of blur), direction = the key you pressed. Tabular digits, so widths don't jump. */
+.stp {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 60px;
+  padding: 6px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 4%, transparent);
+}
+[data-mode='light'] .stp {
+  background: var(--s1);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.stp .k {
+  flex: none;
+  width: 44px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: var(--s2);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 9%, transparent),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+[data-mode='light'] .stp .k {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.stp .k.m {
+  border-radius: 24px 10px 10px 24px;
+  transform-origin: 0 50%;
+}
+.stp .k.p {
+  border-radius: 10px 24px 24px 10px;
+  transform-origin: 100% 50%;
+}
+.stp .k svg {
+  width: 15px;
+  height: 15px;
+  transition: scale 520ms var(--bouncy);
+}
+/* Android (Material 3) press: no shrink; ripple from the touch point + corners tighten, springing back on release */
+.stp .k {
+  transition:
+    border-radius 420ms var(--bouncy),
+    background 0.25s;
+}
+.stp .k.m:active {
+  border-radius: 14px 6px 6px 14px;
+  transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.stp .k.p:active {
+  border-radius: 6px 14px 14px 6px;
+  transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.stp b {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.stp .roll {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 32px;
+  overflow: hidden;
+  text-align: center;
+  -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+}
+.stp .roll > span {
+  display: block;
+  font: 700 27px/32px var(--display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'lnum' 1;
+}
+.stp .roll > .old {
+  position: absolute;
+  inset: 0;
+}
+.stp .roll.long > span {
+  font-size: 23px;
+} /* 4+ characters (45.5, 102.5): a size down so the keys keep their breathing room */
+.stp b u {
+  text-decoration: none;
+  font: 400 11px/1 var(--body);
+  color: var(--faint);
+}
+/* bottom: a round frosted "all exercises" button on the left, then a Material split button: Log (wide) + Skip, 3 px apart,
+     outer ends fully round, the inner (facing) corners 8 px. Press: each half squashes toward its outer end and springs back. */
+.wdock {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  min-height: 150px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 20px 20px;
+  background: var(--floor);
+  pointer-events: none;
+}
+.wdock > * {
+  pointer-events: auto;
+}
+.wdock .round {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--s1) 58%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text) 9%, transparent),
+    0 18px 40px -14px rgba(0, 0, 0, 0.6);
+  transition: border-radius 420ms var(--bouncy);
+}
+[data-mode='light'] .wdock .round {
+  background: color-mix(in srgb, var(--s1) 72%, transparent);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.07),
+    inset 0 1px 0 #fff,
+    0 16px 34px -14px rgba(0, 0, 0, 0.28);
+}
+.wdock .round svg {
+  width: 21px;
+  height: 21px;
+}
+.wdock .round:active {
+  border-radius: 18px;
+  transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.split {
+  flex: 1;
+  display: flex;
+  gap: 3px;
+  height: 56px;
+}
+.split > button {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.7);
+  transition:
+    border-radius 420ms var(--bouncy),
+    width 420ms var(--bouncy);
+  -webkit-tap-highlight-color: transparent;
+}
+.split .log {
+  flex: 1;
+  border-radius: 28px 8px 8px 28px;
+  font: 600 16.5px/1 var(--body);
+  letter-spacing: 0.01em;
+  transform-origin: 0 50%;
+}
+.split .skp {
+  flex: none;
+  width: 58px;
+  border-radius: 8px 28px 28px 8px;
+  transform-origin: 100% 50%;
+}
+/* Log label: a solid dark disc with a bold rounded tick (drawn on press-release), then "Log set 2" and a faded "of 3" */
+.split .log {
+  gap: 10px;
+}
+.split .log .lk {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 14%, transparent);
+  margin-left: -6px;
+}
+.split .log .lk svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 16;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 380ms cubic-bezier(0.2, 0, 0, 1) 60ms;
+}
+.split .log:active .lk svg {
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset 120ms ease-in;
+}
+.split .log .lt {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.split .log .lt em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  opacity: 0.5;
+}
+.split > button svg {
+  width: 17px;
+  height: 17px;
+}
+.split .skp svg {
+  width: 18px;
+  height: 18px;
+}
+.split .log:active {
+  border-radius: 18px 4px 4px 18px;
+  transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.split .skp:active {
+  border-radius: 4px 18px 18px 4px;
+  transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+:is(.dock, .wdock) .cta {
+  border-radius: 28px;
+  transition: border-radius 420ms var(--bouncy);
+}
+:is(.dock, .wdock) .cta:active {
+  scale: none;
+  border-radius: 18px;
+  transition: border-radius 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+/* ripple: grows from the finger, fades on release */
+.rpl {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.rip {
+  position: absolute;
+  z-index: -1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.14;
+  scale: 0;
+  transition:
+    scale 450ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 300ms linear;
+}
+.rip.on {
+  scale: 1;
+}
+.rip.out {
+  opacity: 0;
+}
+.alldone {
+  margin-top: 70px;
+  text-align: center;
+}
+.alldone .big {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+  animation: pop 0.7s var(--bouncy) both;
+}
+.alldone .big svg {
+  width: 44px;
+  height: 44px;
+}
+.alldone h1 {
+  margin-top: 24px;
+  font: 800 56px/0.9 var(--display);
+  text-transform: uppercase;
+}
+.alldone p {
+  margin-top: 10px;
+  color: var(--dim);
+}
+@keyframes pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+/* exercises sheet: plain list, hairlines between rows, no cards. Icon tile · name · sets × reps · status.
+     Now = solid chalk tile + "Now"; done = red tick tile, name greyed; skipped = struck. */
+:is(.sheet, .vaul-body) .xsh {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+:is(.sheet, .vaul-body) .xsh h2 {
+  margin: 0;
+}
+.xsh span {
+  font-size: 14px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.xsh span b {
+  font-weight: 600;
+  color: var(--text);
+}
+:is(.sheet, .vaul-body) .xs {
+  margin: 0 0 8px;
+  gap: 0;
+}
+.xs li {
+  cursor: pointer;
+  grid-template-columns: 36px 1fr auto;
+  gap: 14px;
+  min-height: 64px;
+  padding: 10px 2px;
+  border-radius: 0 !important;
+  background: none;
+  border-top: 1px solid var(--line);
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.15s;
+}
+.xs li:first-child {
+  border-top: 0;
+}
+/* press: a rounded highlight fades in behind the row (wider than the row, so it reads as a soft pill, not a hard band);
+     the icon tile dips slightly. Release fades it out slowly. */
+.xs li {
+  position: relative;
+  isolation: isolate;
+}
+.xs li::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px -10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  opacity: 0;
+  scale: 0.97;
+  transition:
+    opacity 320ms ease-out,
+    scale 420ms var(--bouncy);
+}
+.xs li:active::before {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 80ms linear,
+    scale 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.xs li .ix {
+  transition: scale 420ms var(--bouncy);
+}
+.xs li:active .ix {
+  scale: 0.92;
+  transition: scale 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.xs .ix {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.xs .ix svg {
+  width: 18px;
+  height: 18px;
+}
+.xs .nm {
+  font-size: 16px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.xs .tg {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--faint);
+}
+.xs .tg b {
+  font-weight: 500;
+  color: var(--dim);
+}
+.xs .st {
+  font-style: normal;
+  font-size: 13px;
+  color: var(--faint);
+}
+.xs li.now .ix {
+  background: var(--text) var(--sheen);
+  color: var(--bg);
+}
+.xs li.now .st {
+  font-weight: 600;
+  color: var(--text);
+}
+.xs li.done .ix {
+  background: var(--gym) var(--sheen);
+  color: var(--gym-ink);
+}
+.xs li.done .ix svg {
+  width: 16px;
+  height: 16px;
+}
+.xs li.done .nm,
+.xs li.skip .nm {
+  color: var(--faint);
+}
+.xs li.done .tg b {
+  color: var(--faint);
+}
+.xs li.skip .nm {
+  text-decoration: line-through;
+}
+.xs li.skip .ix {
+  opacity: 0.5;
+}
+/* end sheet (Quit / Finish): title, one line, the action full width (red Quit / chalk Finish), Keep going as a quiet text button under it */
+.vaul-body .cf {
+  display: grid;
+  margin: 6px 0 2px;
+}
+.vaul-body .cf button {
+  height: 54px;
+  border-radius: 27px;
+  display: grid;
+  place-items: center;
+  font: 600 16px/1 var(--body);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-radius 420ms var(--bouncy);
+}
+.vaul-body .cf .quit {
+  color: #fff;
+  background: var(--gym) var(--sheen);
+}
+.vaul-body .cf .fin {
+  color: var(--bg);
+  background: var(--text) var(--sheen);
+}
+.vaul-body .cf {
+  gap: 8px;
+}
+.vaul-body .sh-sub.es {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: -2px 0 20px;
+  font-size: 15px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.vaul-body .sh-sub.es b {
+  font-weight: inherit;
+  color: inherit;
+}
+/* Keep going: tonal secondary (Material "filled tonal"): soft chalk fill with the top sheen + hairline rim, white label, play icon */
+.vaul-body .cf .keep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text);
+  background: linear-gradient(color-mix(in srgb, var(--text) 15%, transparent), color-mix(in srgb, var(--text) 9%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
+}
+.vaul-body .cf .keep svg {
+  width: 15px;
+  height: 15px;
+}
+[data-mode='light'] .vaul-body .cf .keep {
+  background: linear-gradient(color-mix(in srgb, var(--text) 9%, transparent), color-mix(in srgb, var(--text) 6%, transparent));
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.vaul-body .cf button:active {
+  border-radius: 18px;
+  transition-duration: 160ms;
+}
+
+/* ---- rest: full screen; the colour drains downward (--p 1 → 0). Two copies of the content, each clipped to its colour, so the text flips exactly at the edge. */
+div.rest {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  --p: 1;
+  --fill: var(--gym);
+  --fink: var(--gym-ink);
+}
+.rest .lay {
+  --fg: var(--text);
+  --lb: var(--bg);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 70px 24px 30px;
+  text-align: center;
+  color: var(--fg);
+  background: var(--lb);
+}
+.rest .lay.ink {
+  --fg: var(--fink);
+  --lb: var(--fill);
+  clip-path: inset(calc((1 - var(--p)) * 100%) 0 0 0);
+}
+/* rest, tidied: one quiet header (Rest + what was just logged), the countdown, an "up next" row (icon tile · name · set), then a joined pair */
+.rest .rl {
+  font: 600 15px/1 var(--body);
+  letter-spacing: 0.01em;
+}
+.rest .rs {
+  margin-top: 7px;
+  font-size: 13.5px;
+  opacity: 0.6;
+}
+.rest .rt {
+  margin: auto 0;
+  font: 800 168px/0.8 var(--display);
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'lnum' 1;
+  letter-spacing: -0.02em;
+}
+/* up next: a near-invisible card (fg 7% fill, no border) holding one row like the exercise lists: icon tile · name + set line · "Up next" tag */
+.rest .rn {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 13px;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 22px;
+  text-align: left;
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+.rest .rn .ix {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.rest .rn .ix svg {
+  width: 19px;
+  height: 19px;
+}
+.rest .rn span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rest .rn b {
+  font: 500 16px/1.2 var(--body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rest .rn em {
+  font-style: normal;
+  font-size: 13px;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.rest .rn small {
+  align-self: start;
+  margin-top: 2px;
+  font-size: 12.5px;
+  opacity: 0.55;
+}
+.rest .rb {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 4px;
+  width: 100%;
+}
+.rest .rb button {
+  height: 56px;
+  display: grid;
+  place-items: center;
+  font: 600 16px/1 var(--body);
+  letter-spacing: 0.01em;
+  color: var(--fg);
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-radius 420ms var(--bouncy);
+}
+.rest .rb button:first-child {
+  border-radius: 28px 6px 6px 28px;
+}
+.rest .rb button:last-child {
+  border-radius: 6px 28px 28px 6px;
+}
+.rest .rb button:first-child:active {
+  border-radius: 18px 4px 4px 18px;
+  transition-duration: 160ms;
+}
+.rest .rb button:last-child:active {
+  border-radius: 4px 18px 18px 4px;
+  transition-duration: 160ms;
+}
+.rest .rb .pri {
+  background: var(--fg) var(--sheen);
+  color: var(--lb);
+}
+/* ---- screen changes in the session: quiet. Short fades with a few px of travel, one easing, no bounce, no blur, no scale tricks ---- */
+@keyframes qin {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes qout {
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@keyframes qfade {
+  from {
+    opacity: 0;
+  }
+}
+/* Overview → Workout */
+.ov.going > * {
+  animation: qout 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+.wo.from-ov > * {
+  animation: qin 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+}
+.wo.from-ov > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.wo.from-ov > :nth-child(3) {
+  animation-delay: 60ms;
+}
+.wo.from-ov > :nth-child(4) {
+  animation-delay: 90ms;
+}
+.wo.from-ov + .wdock {
+  animation: qfade 0.3s ease-out 0.1s both;
+}
+/* Workout → Summary */
+.wo.going > *,
+.wdock.going {
+  animation: qout 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+}
+.res.from-wo {
+  animation: qfade 0.28s ease-out both;
+}
+.rest.in {
+  animation: qfade 0.22s ease-out both;
+}
+/* Rest out: the whole screen just fades away, then the workout fades back */
+.rest.out {
+  pointer-events: none;
+  animation: qfadeout 0.2s ease-in both;
+}
+@keyframes qfadeout {
+  to {
+    opacity: 0;
+  }
+}
+.wo.from-rest,
+.wo.from-rest + .wdock {
+  animation: qfade 0.24s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov.going *,
+  .wo.going *,
+  .wdock.going,
+  .res.from-wo,
+  .wo.from-ov *,
+  .wo.from-rest *,
+  .rest.in *,
+  .rest.out * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* the one number animation: only the digits that change roll. Counting down, the old digit drops away and the new one comes in from above;
+     going up (+15 s) the other way. No clip, no blur: a short slide + fade. */
+.rt .d {
+  position: relative;
+  display: inline-block;
+}
+.rt .d .o {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.rt .d i {
+  font-style: normal;
+  display: inline-block;
+}
+@keyframes beat {
+  30% {
+    scale: 1.06;
+  }
+}
+
+/* ---- summary: the top changes with the result (goal / ok / quit), the stats below never do ---- */
+.res {
+  padding: 40px 20px 140px;
+  overflow-x: hidden;
+}
+/* spacing scale on this page: 4 · 8 · 12 · 16 · 24 · 32; type: title 64 (same as Today) · numbers 28 · body 15 · secondary 12.5 */
+.slab.res-top {
+  padding: 52px 24px 28px;
+  text-align: center;
+}
+.rplate {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  z-index: 1;
+}
+/* text block: a quiet eyebrow (workout · date), the headline, then one specific sentence about this session */
+.res-top h1 {
+  position: relative;
+  z-index: 1;
+  margin-top: 26px;
+  font: 800 50px/0.9 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  animation: rise var(--soft-d) var(--soft) 1s both;
+}
+.res-top:is(.r-goal, .r-ok, .r-quit) h1 {
+  background: linear-gradient(180deg, #fff 30%, color-mix(in oklch, var(--tone) 45%, #fff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-mode='light'] .res-top:is(.r-goal, .r-ok, .r-quit) h1 {
+  background: none;
+  color: var(--text);
+}
+.res-top .rsub {
+  position: relative;
+  z-index: 1;
+  margin: 10px 0 0;
+  font: 400 15px/1.3 var(--body);
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: rise var(--soft-d) var(--soft) 1.1s both;
+}
+.res-top.r-quit h1 {
+  animation: slam 0.45s cubic-bezier(0.2, 0, 0, 1) 3s both;
+}
+@keyframes slam {
+  0% {
+    opacity: 0;
+    scale: 1.15;
+    filter: blur(4px);
+  }
+  70% {
+    opacity: 1;
+    filter: none;
+  }
+  100% {
+    scale: 1;
+  }
+}
+.res-top.r-quit .rsub {
+  animation-delay: 3.3s;
+}
+/* three numbers in plain columns split by hairlines: icon tile + number + unit, nothing else */
+.rsf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 24px 0;
+}
+.rsf span {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0 8px;
+  border-left: 1px solid var(--line);
+}
+.rsf span:first-child {
+  border-left: 0;
+}
+/* same grammar as Today's facts row: icon tile centred on the number's cap height; number + unit share one baseline */
+.rsf b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* icon in a small tile matched to the number: tile 24 = number size, glyph 13 (Today's facts ratio), centred on the digits */
+.rsf i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.rsf i svg {
+  width: 16px;
+  height: 16px;
+}
+.rsf .v {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  translate: 0 1px;
+  font: 700 24px/1 var(--display);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.rsf .v u {
+  text-decoration: none;
+  font: 600 15px/1 var(--display);
+  color: var(--faint);
+}
+/* goal background: soft colour blobs, heavily blurred so it reads creamy, not banded; a slow light swirl on top.
+     The container clips everything (rounded bottom corners, nothing bleeds out). */
+.slab.res-top {
+  overflow: hidden;
+  isolation: isolate;
+}
+/* the result's colour: goal = the green, ok ("Solid session") = a calmer sea-teal, softer and less saturated: still good news, one step down */
+.res.r-goal {
+  --tone: var(--good);
+}
+.res.r-ok {
+  --tone: #58c4b4;
+}
+.res.r-quit {
+  --tone: var(--gym);
+}
+[data-mode='light'] .res.r-ok {
+  --tone: #127a6e;
+}
+.r-ok .aur::after {
+  opacity: 0.8;
+}
+.r-ok .aur::before {
+  opacity: 0.28;
+}
+.aur {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--tone) 14%, var(--s1));
+}
+.aur::after {
+  content: '';
+  position: absolute;
+  inset: -18%;
+  filter: blur(44px) saturate(1.15);
+  background:
+    radial-gradient(34% 30% at 50% 36%, var(--a1), transparent 100%),
+    radial-gradient(44% 36% at 18% 12%, var(--a2), transparent 100%),
+    radial-gradient(40% 36% at 86% 24%, var(--a3), transparent 100%),
+    radial-gradient(60% 40% at 50% 96%, var(--a4), transparent 100%);
+}
+/* each result has its own blob colours (all from its own hue family, never mixed across hues: that went orange/purple) */
+.res.r-goal {
+  --a1: color-mix(in oklch, var(--good) 70%, #eafff4);
+  --a2: color-mix(in oklch, var(--good) 55%, #053a28);
+  --a3: color-mix(in oklch, var(--good) 45%, #0a5a66);
+  --a4: color-mix(in oklch, var(--good) 60%, #0b3a22);
+}
+.res.r-ok {
+  --a1: color-mix(in oklch, var(--tone) 70%, #eafffb);
+  --a2: color-mix(in oklch, var(--tone) 50%, #05302c);
+  --a3: color-mix(in oklch, var(--tone) 45%, #0a4a5a);
+  --a4: color-mix(in oklch, var(--tone) 55%, #08302a);
+}
+.res-top.r-quit h1 {
+  background: linear-gradient(180deg, #fff 30%, color-mix(in oklch, #e08a2c 45%, #fff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.res.r-quit {
+  --a1: #e08a2c;
+  --a2: #5a4614;
+  --a3: #6c46a6;
+  --a4: #5c2a0c;
+} /* amber glow, olive top-left, violet top-right, burnt brown floor */
+.aur::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: -45%;
+  mix-blend-mode: screen;
+  opacity: 0.4;
+  filter: blur(48px);
+  background: conic-gradient(
+    from 30deg,
+    transparent 0 16%,
+    color-mix(in srgb, var(--tone) 30%, transparent) 26%,
+    transparent 40%,
+    color-mix(in oklch, var(--tone) 45%, #fff) 58%,
+    transparent 70%
+  );
+  animation: aur 24s linear infinite;
+}
+@keyframes aur {
+  to {
+    rotate: 1turn;
+  }
+}
+[data-mode='light'] .aur {
+  background: color-mix(in srgb, var(--tone) 7%, #fff);
+}
+[data-mode='light'] .aur::after {
+  background:
+    radial-gradient(34% 30% at 50% 36%, #fff, transparent 100%),
+    radial-gradient(44% 36% at 18% 12%, color-mix(in srgb, var(--tone) 22%, #fff), transparent 100%),
+    radial-gradient(40% 36% at 86% 24%, color-mix(in oklch, var(--tone) 18%, #d6f2f5), transparent 100%),
+    radial-gradient(60% 40% at 50% 96%, color-mix(in srgb, var(--tone) 24%, #fff), transparent 100%);
+}
+[data-mode='light'] .aur::before {
+  mix-blend-mode: normal;
+  opacity: 0.25;
+}
+/* plate in the scene: a halo of light behind it and a soft pool of light on the "floor" it stands on, so it reads as placed, not pasted */
+.rplate::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--halo, var(--text)) 20%, transparent) 40%, transparent);
+  filter: blur(14px);
+}
+:is(.r-goal, .r-ok) .rplate {
+  --halo: color-mix(in oklch, var(--tone) 50%, #fff);
+}
+/* plate lighting: the scene's light comes from above and around (--env). The plate gets a lit top rim, a coloured rim light
+     from the surroundings, a darker underside, and a tight contact shadow + wide soft occlusion on the floor. The overlay sits on
+     .body (which only slides), so the light stays put while the disc rolls. */
+.rplate {
+  --env: var(--text);
+}
+:is(.r-goal, .r-ok) .rplate {
+  --env: color-mix(in oklch, var(--tone) 75%, #fff);
+}
+.r-quit .rplate {
+  --env: color-mix(in oklch, var(--tone) 60%, #fff);
+  --halo: color-mix(in oklch, var(--tone) 40%, #fff);
+}
+.rplate .plate .body::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--sink);
+  width: var(--d);
+  height: var(--d);
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 55% at 50% -6%, color-mix(in srgb, var(--env) 30%, transparent), transparent 62%),
+    radial-gradient(80% 50% at 50% 108%, rgba(0, 0, 0, 0.5), transparent 64%);
+  box-shadow:
+    inset 0 2px 1px color-mix(in srgb, #fff 32%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--env) 30%, transparent),
+    inset 0 -10px 18px -6px color-mix(in srgb, var(--env) 22%, transparent);
+}
+/* (no glow filter on .body: its mask is box-sized, so the glow was cut off square, a faint box around the plate. The halo behind does that job.) */
+.rplate .plate .shadow {
+  bottom: -8px;
+  left: 16%;
+  right: 16%;
+  height: 22px;
+  filter: blur(3px);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.3) 60%, transparent);
+}
+.rplate .plate .shadow::after {
+  content: '';
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  top: -10px;
+  bottom: -14px;
+  border-radius: 50%;
+  filter: blur(10px);
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.4), transparent);
+}
+[data-mode='light'] .rplate .plate .shadow {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.12) 60%, transparent);
+}
+/* labels: numbers don't need the wide tracking; wide tracking also pushed the arc text off centre (trailing letter-space) */
+.plate.rp .lbl .big {
+  font-size: 40px;
+  letter-spacing: 0.5px;
+}
+.plate.rp .lbl .small {
+  letter-spacing: 1.5px;
+}
+/* plate: Today's size and spot; no ring; rolls in from off the left edge (≈330 px on a 104 px radius ≈ 182°) */
+.rplate .plate {
+  cursor: default;
+}
+.plate.rp .fill {
+  display: none;
+}
+.rplate .plate :is(.body, .shadow) {
+  animation: res-rx 1.25s var(--roll) 0.25s both;
+}
+.rplate .plate .disc {
+  animation: res-rr 1.25s var(--roll) 0.25s both;
+}
+@keyframes res-rx {
+  from {
+    translate: calc(-50vw - 130px) 0;
+  }
+}
+@keyframes res-rr {
+  from {
+    rotate: -182deg;
+  }
+}
+/* Done: green on a goal, a quiet tonal button otherwise; never plain white */
+.res .dock .cta {
+  color: var(--text);
+  background: linear-gradient(color-mix(in srgb, var(--text) 15%, var(--s1)), color-mix(in srgb, var(--text) 9%, var(--s1)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent);
+}
+/* goal: flat green with the shared top sheen, same shape and weight as every other primary button; no glow, no extras */
+.res.r-quit .dock .cta {
+  color: #fff;
+}
+.res:is(.r-goal, .r-ok, .r-quit) .dock .cta {
+  color: var(--bg);
+  background: var(--tone) var(--sheen);
+  box-shadow: none;
+}
+/* confetti: cannons at the lower corners; the outer <i> flies (up fast, then falls slow), the inner <b> flutters */
+.conf {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: contents;
+}
+.conf i {
+  position: absolute;
+  bottom: 24px;
+  opacity: 0;
+  animation: shoot 2.6s calc(1.55s + var(--dl)) both;
+}
+.conf i.L {
+  left: 2%;
+}
+.conf i.R {
+  right: 2%;
+}
+/* depth: most pieces fly behind the plate (z 0, under .rplate's z 1), ~45% pass in front (z 2), a touch bigger as if nearer */
+.conf i {
+  z-index: 0;
+}
+.conf i.fr {
+  z-index: 2;
+}
+.conf i.fr b {
+  scale: 1.25;
+}
+.conf b {
+  display: block;
+  animation: flut var(--fd) linear infinite;
+}
+.conf b.rb {
+  width: 5px;
+  height: 12px;
+  border-radius: 1.5px;
+}
+.conf b.sq {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+}
+.conf b.dt {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.conf b.g {
+  background: var(--good);
+}
+.conf b.w {
+  background: var(--text);
+}
+.conf b.l {
+  background: color-mix(in srgb, var(--good) 45%, var(--text));
+}
+@keyframes shoot {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.12, 0.75, 0.35, 1);
+  }
+  32% {
+    opacity: 1;
+    translate: var(--x) var(--y);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.5);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(var(--x) * 1.4) calc(var(--y) + 300px);
+  }
+}
+@keyframes flut {
+  from {
+    transform: rotate(var(--r)) rotateX(0) rotateY(0);
+  }
+  to {
+    transform: rotate(calc(var(--r) + 200deg)) rotateX(360deg) rotateY(180deg);
+  }
+}
+/* quit: flat surface, grey iron; the plate rolls in tired, wobbles, tips over with a thud and a puff of dust; the headline is dim */
+.r-quit .rplate .plate .disc {
+  animation: res-rr 1.7s var(--roll) 0.25s both;
+}
+/* the fall is driven from JS (plateFall): the real plate tips back about its foot in perspective, and its thickness (.band) is
+     projected with the same maths every frame, so the side of the plate is always where a real 21 px-thick plate's would be */
+.r-quit .rplate .plate .body {
+  transform-origin: 50% calc(var(--d) + 9px);
+  animation:
+    res-rx 1.7s var(--roll) 0.25s both,
+    wob 0.5s ease-in-out 1.85s;
+}
+.r-quit .rplate .plate .shadow {
+  animation: res-rx 1.7s var(--roll) 0.25s both;
+}
+.plate .band {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+/* once it lies flat the space it stood in is empty: the container closes up over that space, so the fallen plate sits close to the title */
+.r-quit .rplate {
+  animation: closeup 0.7s cubic-bezier(0.3, 0, 0.2, 1) 3.25s both;
+}
+@keyframes closeup {
+  to {
+    margin-top: -60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-quit .rplate {
+    animation: none;
+    margin-top: -60px;
+  }
+}
+@keyframes wob {
+  35% {
+    rotate: -2deg;
+  }
+  70% {
+    rotate: 1.5deg;
+  }
+}
+.res.r-quit > .slab {
+  animation:
+    drop 0.7s cubic-bezier(0.16, 1, 0.3, 1) both,
+    thud 0.36s cubic-bezier(0.3, 0, 0.3, 1) 2.95s;
+}
+@keyframes thud {
+  25% {
+    translate: 0 5px;
+  }
+  60% {
+    translate: 0 -1px;
+  }
+}
+.rain {
+  display: contents;
+}
+.rain i {
+  position: absolute;
+  top: -40px;
+  z-index: 0;
+  width: 1.5px;
+  height: var(--len);
+  border-radius: 1px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent, color-mix(in oklch, var(--tone) 55%, #fff));
+  animation: drizzle var(--dur) linear var(--dl) 4 both;
+}
+.rain i.fr {
+  z-index: 2;
+  width: 2px;
+}
+@keyframes drizzle {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  85% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    translate: -24px 480px;
+  }
+}
+.dust {
+  position: absolute;
+  left: 50%;
+  top: 212px;
+  pointer-events: none;
+}
+.dust i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--text) 22%, transparent), transparent);
+  animation: puff 1.1s cubic-bezier(0.15, 0.7, 0.3, 1) calc(2.95s + var(--dl)) both;
+}
+@keyframes puff {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--x) var(--y);
+    scale: calc(var(--s) * 2.4);
+  }
+}
+@keyframes flat {
+  to {
+    scale: 1.25 1.5;
+    opacity: 0.85;
+  }
+}
+/* exercises: plain rows split by hairlines; name, what you did, and a word on the right */
+.rex {
+  list-style: none;
+}
+.rex {
+  border-top: 1px solid var(--line);
+}
+.rex li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rex li:last-child {
+  border-bottom: 0;
+}
+.rex .ix {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.rex .ix svg {
+  width: 16px;
+  height: 16px;
+}
+.rex li.off .ix {
+  opacity: 0.45;
+}
+.rex b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.rex small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+.rex .vs {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.rex .vs.up {
+  color: var(--text);
+}
+/* new best: a quiet glassy pill (soft top-lit fill, hairline rim) led by a tiny red reward coin with a white trophy,
+     the same idea as the "new best" banner's coin, small. The pill's left end is concentric with the coin. */
+.rex .vs.pr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px 0 4px;
+  border-radius: var(--r-pill);
+  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--text);
+  background: linear-gradient(color-mix(in srgb, var(--text) 9%, transparent), color-mix(in srgb, var(--text) 4%, transparent));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 10%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
+}
+.rex .vs.pr svg {
+  box-sizing: content-box;
+  width: 10px;
+  height: 10px;
+  padding: 4px;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--gym) var(--sheen);
+  box-shadow:
+    inset 0 -1.5px 0 rgba(0, 0, 0, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+[data-mode='light'] .rex .vs.pr {
+  background: var(--s1);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.rex li.off b {
+  color: var(--faint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage *,
+  .conf,
+  .conf *,
+  .rain *,
+  .dust *,
+  .res-top h1,
+  .res-top .rsub,
+  .aur::before,
+  .res > *,
+  .rplate *,
+  .alldone * {
+    animation: none !important;
+  }
+  .plate.rp .fill {
+    animation: none;
+  }
+}
