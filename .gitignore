@@ -24,3 +24,5 @@ next-env.d.ts
 
 # demo videos stay on this machine
 *.mp4
+# ...except clips a page itself loads
+!landing-pages/madaboutcrust/img/oven.mp4

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Peel — sticker studio</title>
+<link rel="stylesheet" href="app.css"/>
+</head>
+<body>
+
+<svg width="0" height="0" aria-hidden="true"><defs>
+  <!-- Pinned to user space so narrow drawings are never clipped by the default
+       bounding-box region, and wide artboards still fit. -->
+  <filter id="rough" filterUnits="userSpaceOnUse" x="-60" y="-60" width="340" height="260">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="19"/>
+    <feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header class="top">
+  <span class="brand">Peel</span>
+  <input id="q" type="search" placeholder="Filter…" autocomplete="off"/>
+  <label class="chk"><input type="checkbox" id="onlyDone" checked/> finalised only</label>
+  <span class="grow"></span>
+  <label class="rng">size <input type="range" id="size" min="80" max="320" value="150"/></label>
+  <a class="doc" href="CLAUDE.md">How to add one</a>
+</header>
+
+<main>
+  <p class="hint" id="count"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<dialog id="sheet">
+  <div class="sheet-head">
+    <b id="sheetName"></b>
+    <button class="x" id="close" aria-label="Close">✕</button>
+  </div>
+  <div class="sheet-body">
+    <div class="preview" id="preview"></div>
+    <div class="actions">
+      <button data-act="svg">Copy SVG</button>
+      <button data-act="dl-svg">Download SVG</button>
+      <button data-act="dl-png">Download PNG</button>
+      <button data-act="json">Copy entry</button>
+    </div>
+    <label class="swatch">Colour
+      <input type="color" id="colour"/>
+      <code id="hex"></code>
+    </label>
+    <p class="note" id="flags"></p>
+  </div>
+</dialog>
+
+<script src="stickers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

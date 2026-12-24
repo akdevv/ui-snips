@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -30 144 132" width="559" height="512">
+  <title>macbook</title>
+  <defs><filter id="rough" filterUnits="userSpaceOnUse" x="-60" y="-60" width="340" height="260">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="19"/>
+    <feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter></defs>
+  <g filter="url(#rough)"><rect x="12" y="16" width="76" height="45" rx="6" fill="#f6efe2" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="21" width="66" height="35" rx="2.5" display="none"/><path d="M42 21h16v3.6c0 1.7-1.4 3-3 3H45c-1.6 0-3-1.3-3-3Z" display="none"/><path d="M5 64h90c1.4 0 2.3 1.2 1.7 2.4l-3.2 7.2c-1 2.2-3 3.4-5.4 3.4H63.5c-2.7-1.7-7-2.6-13.5-2.6s-10.8.9-13.5 2.6H11.9c-2.4 0-4.4-1.2-5.4-3.4l-3.2-7.2C2.7 65.2 3.6 64 5 64Z" fill="#f6efe2" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g filter="url(#rough)"><rect x="12" y="16" width="76" height="45" rx="6" fill="#5b636f" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="17" y="21" width="66" height="35" rx="2.5" fill="#f6efe2" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 21h16v3.6c0 1.7-1.4 3-3 3H45c-1.6 0-3-1.3-3-3Z" fill="#5b636f" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 64h90c1.4 0 2.3 1.2 1.7 2.4l-3.2 7.2c-1 2.2-3 3.4-5.4 3.4H63.5c-2.7-1.7-7-2.6-13.5-2.6s-10.8.9-13.5 2.6H11.9c-2.4 0-4.4-1.2-5.4-3.4l-3.2-7.2C2.7 65.2 3.6 64 5 64Z" fill="#5b636f" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

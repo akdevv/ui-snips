@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 156 156" width="512" height="512">
+  <title>404</title>
+  <defs><filter id="rough" filterUnits="userSpaceOnUse" x="-60" y="-60" width="340" height="260">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="19"/>
+    <feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter></defs>
+  <g filter="url(#rough)"><path d="M14 62h30M34 34 14 62M34 34v40" fill="#f6efe2" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="52" r="15" fill="#f6efe2" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 62H74L94 34v40" fill="#f6efe2" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <g filter="url(#rough)"><path d="M14 62h30M34 34 14 62M34 34v40" fill="none" stroke="#ee5a9e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="52" r="15" fill="none" stroke="#ee5a9e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 62H74L94 34v40" fill="none" stroke="#ee5a9e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Liquid Glass Menu</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0a0d22;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;touch-action:none}
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #btn{position:absolute;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;
+    background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;outline:none;
+    -webkit-tap-highlight-color:transparent;will-change:transform}
+  #btn:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+  #btn svg{width:20px;height:20px;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+  /* concentric corners: menu 26, padding 6 -> row highlight 20 */
+  #menu{position:absolute;width:232px;color:rgba(255,255,255,.94);pointer-events:none;will-change:transform,clip-path}
+  #menu.open{pointer-events:auto}
+  #inner{position:relative;padding:6px;opacity:0;transform-origin:0 0;will-change:transform,filter,opacity}
+  .item{position:relative;display:flex;align-items:center;gap:10px;height:36px;padding:0 14px 0 12px;
+    border-radius:20px;font-size:15px;font-weight:400;letter-spacing:-.022em;cursor:default;outline:none}
+  .item svg{width:18px;height:18px;flex:none;opacity:.9}
+  .item .k{margin-left:auto;font-size:14px;color:rgba(255,255,255,.42);letter-spacing:.02em;font-feature-settings:"tnum"}
+  .item[aria-disabled=true]{color:rgba(255,255,255,.36)}
+  .item[aria-disabled=true] svg{opacity:.5}
+  .item.danger{color:#ff453a}
+  .item.danger svg{opacity:1}
+  .item[role=menuitemcheckbox][aria-checked=false] svg{opacity:0}
+  .sep{height:1px;margin:5px 12px;background:rgba(255,255,255,.1);transform:scaleY(.5)}
+  .label{font-size:12px;font-weight:600;color:rgba(255,255,255,.4);padding:7px 14px 3px 12px;letter-spacing:0}
+  #hl{position:absolute;left:6px;right:6px;top:0;height:36px;border-radius:20px;opacity:0;background:rgba(255,255,255,.12)}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<button id="btn" aria-label="More" aria-haspopup="menu" aria-expanded="false" aria-controls="menu">
+  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="16" cy="10" r="1.7"/></svg>
+</button>
+
+<div id="menu" role="menu" aria-label="Actions">
+  <div id="inner">
+    <div id="hl"></div>
+    <div class="item" role="menuitem" tabindex="-1">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.3 2.9a1.6 1.6 0 0 1 2.3 0l.5.5a1.6 1.6 0 0 1 0 2.3L7.3 15.5 3 17l1.5-4.3z"/><path d="M12.6 4.6l2.8 2.8M4.5 12.7l2.8 2.8"/></svg>
+      Rename<span class="k">⌘R</span></div>
+    <div class="item" role="menuitem" tabindex="-1">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6.2" width="9.6" height="11.3" rx="2.2"/><path d="M13.6 4.4V4.3A1.8 1.8 0 0 0 11.8 2.5H5.2a1.8 1.8 0 0 0-1.8 1.8v8.4a1.8 1.8 0 0 0 1.8 1.8h.1"/></svg>
+      Duplicate<span class="k">⌘D</span></div>
+    <div class="item" role="menuitem" tabindex="-1" aria-disabled="true">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.2V2.6M6.9 5.6 10 2.5l3.1 3.1"/><path d="M7.2 8.3H6.1a1.9 1.9 0 0 0-1.9 1.9v5.4a1.9 1.9 0 0 0 1.9 1.9h7.8a1.9 1.9 0 0 0 1.9-1.9v-5.4a1.9 1.9 0 0 0-1.9-1.9h-1.1"/></svg>
+      Share</div>
+    <div class="sep" role="separator"></div>
+    <div class="label">View</div>
+    <div class="item" role="menuitemcheckbox" aria-checked="true" tabindex="-1">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 10.6l3.5 3.5 7.3-8.3"/></svg>
+      Show captions</div>
+    <div class="sep" role="separator"></div>
+    <div class="item danger" role="menuitem" tabindex="-1">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.3 5.3h13.4M7.6 5.3V4a1.3 1.3 0 0 1 1.3-1.3h2.2A1.3 1.3 0 0 1 12.4 4v1.3"/><path d="M4.9 5.3l.8 10.6a1.8 1.8 0 0 0 1.8 1.6h5a1.8 1.8 0 0 0 1.8-1.6l.8-10.6M8 8.4l.25 6.1M10 8.4v6.1M12 8.4l-.25 6.1"/></svg>
+      Delete</div>
+  </div>
+</div>
+
+<!-- ============ shaders ============ -->
+<script id="vs" type="x-shader/x-vertex">#version 300 es
+in vec2 a; out vec2 vUv;
+void main(){ vUv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }
+</script>
+
+<script id="fs-bg" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform vec2 uRes; uniform float uTime; out vec4 o;
+// luminous mass: a domain-warped fluid field (IQ-style warp) lit like satin.
+// Restrained palette (ink, cobalt, ultraviolet, ember, peach-white cores), soft edges, film grain.
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p){
+  float v = 0., a = .5;
+  mat2 r = mat2(.8, .6, -.6, .8);
+  for (int i = 0; i < 3; i++){ v += a * noise(p); p = r * p * 2.02 + 17.3; a *= .45; }
+  return v / .9;
+}
+float silkH(vec2 q, float t){
+  for (int i = 1; i < 5; i++){
+    float fi = float(i);
+    q += .6 / fi * vec2(sin(fi * q.y + t + fi * 1.3), cos(fi * q.x - t * .8 + fi * .7));
+  }
+  float sn = sin(q.x * 1.3 + q.y * 1.6);
+  float a = 1. - abs(sn);
+  float b = .5 + .5 * sin(q.x * 2.9 - q.y * 1.1 + t);
+  return a * .8 + b * .2;
+}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 uv = p / uRes;
+  float asp = uRes.x / uRes.y;
+  vec2 st = (uv - .5) * vec2(asp, 1.);
+  float t = uTime * .07;
+  // organic warp so the bodies read as poured light, not circles
+  vec2 w = st + .32 * (vec2(fbm(st * 1.4 + vec2(t, 0.)), fbm(st * 1.4 + vec2(3.1, -t))) - .5);
+  w += .08 * (vec2(fbm(w * 3.1 - t), fbm(w * 3.1 + 7.7 + t)) - .5);
+  // five coloured masses on slow lissajous orbits: centre, radius, colour
+  vec3 col = vec3(.008, .008, .022);
+  vec3 C[5] = vec3[5](vec3(.08, .2, .95), vec3(.5, .2, 1.), vec3(1., .22, .55), vec3(1., .45, .18), vec3(.05, .75, .8));
+  vec2 O[5] = vec2[5](vec2(-.45, .05), vec2(.05, -.25), vec2(.35, .2), vec2(.55, -.05), vec2(-.2, .32));
+  float Rr[5] = float[5](.48, .42, .36, .26, .22);
+  float tot = 0.;
+  for (int i = 0; i < 5; i++){
+    float fi = float(i);
+    vec2 c = O[i] + .14 * vec2(sin(t * (.9 + fi * .23) + fi * 2.1), cos(t * (.7 + fi * .19) + fi * 1.3));
+    vec2 d = w - c;
+    float k = exp(-dot(d, d) / (Rr[i] * Rr[i]));
+    col += C[i] * k * (.9 + .25 * sin(t * 1.3 + fi));
+    tot += k;
+  }
+  col += vec3(1., .85, .75) * pow(max(tot - .9, 0.), 2.) * .3;
+  vec3 alb = col / (1. + .2 * col);
+
+  // sculpted folds: big satin ribbons that take the masses' colour
+  vec2 q = st * 2.5 + vec2(.2, .3);
+  float tf = uTime * .14, h = silkH(q, tf), e = 2. / uRes.y;
+  vec2 g = vec2(silkH(q + vec2(e, 0.), tf) - h, silkH(q + vec2(0., e), tf) - h) / e;
+  vec3 n = normalize(vec3(-g * .28, 1.));
+  vec3 Lk = normalize(vec3(-.5, -.7, .6)), Hk = normalize(Lk + vec3(0., 0., 1.));
+  float dif = max(dot(n, Lk), 0.);
+  float nh = max(dot(n, Hk), 0.);
+  float valley = smoothstep(.05, .75, h);
+  col = alb * (.12 + 1.05 * dif) * mix(.25, 1.1, valley);
+  col += pow(nh, 14.) * (alb * 1.4 + .12) * .55;                 // coloured satin highlight
+  col += pow(nh, 80.) * vec3(1., .95, .9) * .35;                  // crisp glint on the crest
+  col += pow(1. - n.z, 1.8) * alb * .6;                           // sheen on the fold walls
+  vec2 v = uv - .5;
+  col *= 1. - .7 * dot(v, v);
+  col = col / (1. + .35 * col);                                 // filmic-ish shoulder
+  col += (hash(p * .5 + fract(uTime * 7.)) - .5) * .04;         // film grain
+  o = vec4(max(col, 0.), 1.);
+}
+</script>
+
+<script id="fs-blur" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+uniform sampler2D uSrc; uniform vec2 uDir; in vec2 vUv; out vec4 o;
+void main(){
+  vec3 c = texture(uSrc, vUv).rgb * .2270;
+  c += (texture(uSrc, vUv + uDir * 1.3846).rgb + texture(uSrc, vUv - uDir * 1.3846).rgb) * .3162;
+  c += (texture(uSrc, vUv + uDir * 3.2308).rgb + texture(uSrc, vUv - uDir * 3.2308).rgb) * .0703;
+  o = vec4(c, 1.);
+}
+</script>
+
+<script id="fs-glass" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+// Material ported from bilalgursen/liquid-glass (engine.ts): bevel height field, rim bend,
+// vibrant frost, inner shading, studio rim light, warm caustic and the iOS bezel shine.
+// Units: CSS px, y down.
+uniform sampler2D uBg, uSoft, uHeavy;
+uniform vec2 uRes;          // device px
+uniform float uDpr, uEnergy, uGlow, uK, uRad;
+uniform vec3 uBtn;          // cx, cy, r
+uniform vec4 uRect;         // cx, cy, hw, hh
+uniform vec2 uLight;        // unit vector toward the light (y down)
+out vec4 o;
+
+// Plain circular corners, same as CSS border-radius, so inner radius = outer radius - padding
+// gives truly concentric arcs (shared centre) for the row highlight.
+float sdRoundRect(vec2 p, vec2 b, float r){
+  r = min(r, min(b.x, b.y));
+  vec2 q = abs(p) - b + r;
+  return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r;
+}
+float smin(float a, float b, float k){
+  if (k < .01) return min(a, b);
+  float h = max(k - abs(a - b), 0.) / k;
+  return min(a, b) - h * h * k * .25;
+}
+float sdBtn(vec2 p){ return length(p - uBtn.xy) - uBtn.z; }
+float sdMenu(vec2 p){ return sdRoundRect(p - uRect.xy, uRect.zw, uRad); }
+float shape(vec2 p){ return smin(sdBtn(p), sdMenu(p), uK); }
+
+vec2 toUv(vec2 P){ return clamp(vec2(P.x * uDpr / uRes.x, 1. - P.y * uDpr / uRes.y), vec2(.0005), vec2(.9995)); }
+vec3 sharp(vec2 P){ return texture(uBg, toUv(P)).rgb; }
+vec3 soft(vec2 P){ return texture(uSoft, toUv(P)).rgb; }
+vec3 heavy(vec2 P){ return texture(uHeavy, toUv(P)).rgb; }
+float dimf(float k){ return pow(clamp(k, 0., 1.), 1. / 2.2); }
+float height(vec2 p, float bevel){
+  float t = pow(clamp(-shape(p) / bevel, 0., 1.), 1. / 1.4);
+  return sqrt(max(1. - (1. - t) * (1. - t), 0.));
+}
+
+void main(){
+  vec2 P = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;
+  float dist = shape(P);
+  float isBtn = smoothstep(-8., 8., sdMenu(P) - sdBtn(P));
+  vec2 C = mix(uRect.xy, uBtn.xy, isBtn);
+  vec2 Hh = max(mix(uRect.zw, vec2(uBtn.z), isBtn), vec2(1.));
+  vec2 local = P - C;
+  float ny = local.y / Hh.y, nx = local.x / Hh.x;
+
+  // drop shadow: tight + ambient, heavier below the body, coming up a little off the edge
+  float sOff = 6., sSoft = 18., shadow = .14;
+  float near = 1. - smoothstep(-6., sSoft, shape(P - vec2(0., sOff)));
+  float far = 1. - smoothstep(-10., sSoft * 1.5, shape(P - vec2(0., sOff * 1.6)));
+  float vFade = smoothstep(-.1, .9, ny) * .92 + .08;
+  float sh = clamp((near + far) * shadow * vFade * smoothstep(-4., 14., dist), 0., .85);
+  vec3 col = sharp(P) * dimf(1. - sh);
+
+  float aa = max(fwidth(dist), 1e-4);
+  float mask = 1. - smoothstep(-aa, aa, dist);
+  if (mask > 0.){
+    // bevel height (drives the button's magnification)
+    float bevel = mix(22., uBtn.z * .95, isBtn);
+    float e = 1.25;
+    float h = height(P, bevel);
+    vec2 dir = normalize(vec2(shape(P + vec2(e, 0.)) - dist, shape(P + vec2(0., e)) - dist) + 1e-6);
+
+    // bend: the backdrop pulled inward, hardest at the very rim
+    float bendCurve = mix(2.4, 1.6, isBtn), band = mix(16., bevel * .35, isBtn);
+    float edge = 1. - smoothstep(0., band, -dist);
+    vec2 at = C + local / (mix(0., .12, isBtn) * h + 1.);        // the button also magnifies
+    vec2 bend = -dir * mix(36., 26., isBtn) * pow(edge, bendCurve);
+    float split = .042 + .02 * uEnergy;
+    vec3 bent = vec3(sharp(at + bend * (1. + split)).r, sharp(at + bend).g, sharp(at + bend * (1. - split)).b);
+    vec3 bentSoft = vec3(soft(at + bend * (1. + split)).r, soft(at + bend).g, soft(at + bend * (1. - split)).b);
+    // button: clear in the middle, softer toward the rim. menu: 10px frost over the bend
+    vec3 btnGlass = mix(bent, bentSoft, .12 + .88 * pow(edge, 1.3));
+    // frosted in the middle for legibility, clearer toward the rim so the bend shows
+    vec3 menuGlass = mix(mix(bent, bentSoft, .7), heavy(at + bend), mix(.95, .5, edge));
+    vec3 glass = mix(menuGlass, btnGlass, isBtn);
+    // vibrancy
+    glass = max(mix(vec3(dot(glass, vec3(.2126, .7152, .0722))), glass, mix(1.5, 1.08, isBtn)), 0.);
+    // dark material for the menu (legibility on a dark page), faint milk on the button
+    glass = mix(glass, vec3(0.), mix(.28, 0., isBtn) * (1. - .4 * edge));
+    glass = mix(glass, vec3(.75, .8, .9), mix(.04, 0., isBtn));   // faint milky frost
+    // adaptive material (like Apple's): the menu darkens over bright content so white text stays legible
+    float bgL = dot(heavy(at), vec3(.2126, .7152, .0722));
+    glass = mix(glass, vec3(.03, .03, .04), (1. - isBtn) * smoothstep(.12, .8, bgL) * .58 * (1. - .5 * edge));
+    glass = mix(glass, vec3(1.), mix(.02, .05, isBtn));
+    // top reflection: a little sky on the upper half
+    float top = (1. - smoothstep(-.05, .75, ny)) * (1. - nx * .12) * .18 + .02;
+    glass += vec3(.9, .95, 1.) * top * .14;
+
+    // edge: one crisp hairline on the very edge, brighter toward the upper-left / lower-right corners
+    float toLight = abs(dir.x + dir.y) * .7071;                   // 1 on the diagonals
+    float hair = 1. - smoothstep(0., max(1. / uDpr, .5) + .25, -dist);
+    float lc = dot(dir, uLight);
+    float bright = .22 + .55 * pow(toLight, 2.) + .12 * max(lc, 0.);
+    glass = mix(glass, vec3(1.), hair * bright);
+
+    // press: light let into the button (lifts luminance, keeps hue)
+    float L = max(dot(glass, vec3(.2126, .7152, .0722)), 1e-4);
+    glass *= pow(L, 1. / (1. + uGlow * isBtn * 2.2)) / L;
+
+    col = mix(col, clamp(glass, 0., 1.), mask);
+  }
+  col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+  o = vec4(col, 1.);
+}
+</script>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const cvs = $('#gl'), btn = $('#btn'), menu = $('#menu'), inner = $('#inner'), hl = $('#hl');
+const items = [...menu.querySelectorAll('.item')];
+const rows = [...inner.children].filter(el => el !== hl);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ============ WebGL2: background -> blur -> glass ============
+const gl = cvs.getContext('webgl2', { antialias: false });
+function program(fsId){
+  const p = gl.createProgram();
+  for (const [t, id] of [[gl.VERTEX_SHADER, 'vs'], [gl.FRAGMENT_SHADER, fsId]]){
+    const s = gl.createShader(t); gl.shaderSource(s, $('#' + id).textContent.trim()); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(id + ': ' + gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++){ const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+  return { p, u };
+}
+const P = { bg: program('fs-bg'), blur: program('fs-blur'), glass: program('fs-glass') };
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+function target(w, h){
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  return { tex, fbo, w, h };
+}
+let T = null;
+function pass(prog, dst, tex0, tex1){
+  gl.useProgram(prog.p);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, dst ? dst.fbo : null);
+  gl.viewport(0, 0, dst ? dst.w : cvs.width, dst ? dst.h : cvs.height);
+  if (tex0){ gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex0); }
+  if (tex1){ gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex1); }
+}
+
+// ============ springs (SwiftUI response / dampingFraction) ============
+class Spring {
+  constructor(v, r, d){ this.v = this.t = v; this.vel = 0; this.cfg(r, d); }
+  cfg(r, d){ if (reduce) d = Math.max(d, 1); this.k = (2 * Math.PI / r) ** 2; this.c = 4 * Math.PI * d / r; return this; }
+  step(dt){ this.vel += (-this.k * (this.v - this.t) - this.c * this.vel) * dt; this.v += this.vel * dt; }
+}
+const R = 22, GAP = 12, MW = 232;
+const scale = new Spring(1, .3, .82), glow = new Spring(0, .22, 1);
+const tugX = new Spring(0, .45, .85), tugY = new Spring(0, .45, .85);   // button gets pulled by the blob
+const cx = new Spring(0, .5, .8), cy = new Spring(0, .4, .8), hw = new Spring(0, .5, .8),
+      hh = new Spring(0, .4, .8), rad = new Spring(0, .45, 1), K = new Spring(0, .7, 1);
+const dX = new Spring(0, .45, .55), dY = new Spring(0, .45, .55);       // rubber-band drag
+const hlY = new Spring(0, .28, .82), hlO = new Spring(0, .18, 1), hlS = new Spring(1, .25, .6);
+const energy = new Spring(0, .35, 1);
+const springs = [scale, glow, tugX, tugY, cx, cy, hw, hh, rad, K, dX, dY, hlY, hlO, hlS, energy];
+
+let W, H, dpr, bx, by, MH, open = false, kicked = true, clock = 0, dripping = false, hover = false;
+const light = [-.55, .83]; let ptr = null, drag = null;
+
+function layout(){
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cvs.width = Math.round(W * dpr); cvs.height = Math.round(H * dpr);
+  if (T) for (const k in T){ gl.deleteTexture(T[k].tex); gl.deleteFramebuffer(T[k].fbo); }
+  T = { bg: target(cvs.width, cvs.height),
+        a: target(cvs.width >> 1, cvs.height >> 1), b: target(cvs.width >> 1, cvs.height >> 1), c: target(cvs.width >> 1, cvs.height >> 1) };
+  MH = inner.offsetHeight;
+  bx = Math.round(W / 2 - MW / 2 + R);
+  by = Math.round(Math.max(70, H * .5 - (MH + 2 * R + GAP) / 2) + R);
+  btn.style.left = bx - R + 'px'; btn.style.top = by - R + 'px';
+  menu.style.left = bx - R + 'px'; menu.style.top = by + R + GAP + 'px';
+  setTargets(true);
+}
+function setTargets(snap){
+  if (open){
+    if (dripping){ hw.t = R * 1.3; cx.t = bx - R + R * 1.3; }          // drip: narrow pill under the button
+    else { cx.t = bx - R + MW / 2 + dX.v; hw.t = MW / 2 + Math.abs(dX.v) * .06; }
+    cy.t = by + R + GAP + MH / 2 + dY.v; hh.t = MH / 2 + Math.abs(dY.v) * .06; rad.t = 26;
+  } else {
+    const r = R * .78 * scale.v; cx.t = bx + tugX.v; cy.t = by + tugY.v; hw.t = hh.t = rad.t = r;
+  }
+  if (snap) for (const s of [cx, cy, hw, hh, rad]) { s.v = s.t; s.vel = 0; }
+}
+
+function setOpen(v, viaKeyboard){
+  if (v === open) return;
+  open = v;
+  btn.setAttribute('aria-expanded', v);
+  menu.classList.toggle('open', v);
+  if (v){
+    // height leads, width waits: drips out as a pill, then spreads
+    cy.cfg(.32, .74); hh.cfg(.32, .76); cx.cfg(.42, .78); hw.cfg(.42, .78); rad.cfg(.38, 1);
+    K.v = 34; K.t = 0; K.cfg(.56, 1);
+    if (!reduce){ tugY.vel += 70; energy.vel += 6; }
+    clock = 0; dripping = true;
+    if (viaKeyboard) focusItem(0);
+  } else {
+    // width collapses first: a tall pill floats home and gets swallowed
+    cx.cfg(.21, .9); hw.cfg(.21, .9); cy.cfg(.3, .82); hh.cfg(.3, .82); rad.cfg(.24, 1);
+    K.v = 38; K.t = 0; K.cfg(.6, 1); kicked = false; hlO.t = 0; dripping = false; drag = null; dX.t = dY.t = 0;
+    if (!reduce) energy.vel += 6;
+    if (menu.contains(document.activeElement)) btn.focus({ preventScroll: true });
+  }
+  setTargets(false);
+}
+function tick(h){
+  clock += h;
+  if (dripping && clock > .055) dripping = false;
+  setTargets(false);
+  // blob reaches home: the button swallows it with a wobble and a bob
+  if (!open && !kicked && Math.hypot(cx.v - bx, cy.v - by) < R * 1.7){
+    kicked = true; if (!reduce){ scale.vel += 1; tugY.vel -= 25; energy.vel += 4; }
+  }
+  // motion energy drives dispersion + shimmer
+  const sp = Math.abs(cx.vel) + Math.abs(cy.vel) + Math.abs(hw.vel) + Math.abs(hh.vel) + Math.abs(scale.vel) * 60 + Math.abs(dX.vel) + Math.abs(dY.vel);
+  energy.t = Math.min(1, sp / 1800);
+  for (const s of springs) s.step(h);
+}
+
+// ============ button ============
+function press(on){ scale.t = on ? 1.12 : (hover ? 1.04 : 1); glow.t = on ? 1 : 0; }
+btn.addEventListener('pointerenter', () => { hover = true; if (glow.t === 0) scale.t = 1.04; });
+btn.addEventListener('pointerleave', () => { hover = false; if (glow.t === 0) scale.t = 1; });
+btn.addEventListener('pointerdown', e => { e.preventDefault(); press(true); btn.setPointerCapture(e.pointerId); });
+btn.addEventListener('pointerup', () => { press(false); setOpen(!open); });
+btn.addEventListener('pointercancel', () => press(false));
+btn.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown'){
+    e.preventDefault(); press(true); setTimeout(() => press(false), 130); setOpen(true, true);
+  }
+});
+
+// ============ menu ============
+const enabled = () => items.filter(i => i.getAttribute('aria-disabled') !== 'true');
+function moveHL(el){ if (hlO.v < .05) { hlY.v = el.offsetTop; hlY.vel = 0; } hlY.t = el.offsetTop; hlO.t = 1; }
+function focusItem(i){ const en = enabled(), el = en[(i + en.length) % en.length]; el.focus({ preventScroll: true }); moveHL(el); }
+function activate(el){
+  if (el.getAttribute('role') === 'menuitemcheckbox') el.setAttribute('aria-checked', el.getAttribute('aria-checked') !== 'true');
+  hlO.v = 1.6; hlS.vel -= 1.2;
+  setTimeout(() => setOpen(false), 160);
+}
+for (const el of items){
+  if (el.getAttribute('aria-disabled') === 'true') { el.addEventListener('pointerenter', () => hlO.t = 0); continue; }
+  el.addEventListener('pointerenter', () => { if (!drag) moveHL(el); });
+  el.addEventListener('pointerdown', () => { hlS.t = .96; });
+  el.addEventListener('click', () => { if (!drag || !drag.moved) activate(el); });
+}
+// rubber band: drag the open menu and it stretches after the pointer, then springs back
+menu.addEventListener('pointerdown', e => { if (!open) return; drag = { x: e.clientX, y: e.clientY, moved: false }; });
+addEventListener('pointermove', e => {
+  ptr = [e.clientX, e.clientY];
+  if (!drag) return;
+  const rx = e.clientX - drag.x, ry = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(rx, ry) > 5){ drag.moved = true; hlO.t = 0; }
+  if (!drag.moved) return;
+  const rub = v => Math.sign(v) * 40 * Math.log1p(Math.abs(v) / 40);   // diminishing pull
+  dX.t = rub(rx); dY.t = rub(ry);
+});
+addEventListener('pointerup', () => {
+  hlS.t = 1;
+  if (!drag) return;
+  dX.t = dY.t = 0; if (!reduce && drag.moved) energy.vel += 3;
+  setTimeout(() => { drag = null; }, 0);   // let the click handler see drag.moved first
+});
+menu.addEventListener('pointerleave', () => { if (!menu.contains(document.activeElement) && !drag) hlO.t = 0; });
+menu.addEventListener('keydown', e => {
+  const en = enabled(), i = en.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(i + 1); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); focusItem(i - 1); }
+  else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) activate(en[i]); }
+  else if (e.key === 'Tab') { e.preventDefault(); setOpen(false); }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+addEventListener('pointerdown', e => { if (open && !menu.contains(e.target) && !btn.contains(e.target)) setOpen(false); });
+addEventListener('resize', layout);
+
+// ============ frame ============
+const smooth = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+let last = performance.now();
+
+function draw(now){
+  const t = reduce ? 0 : now / 1000;
+  // 1) background
+  pass(P.bg, T.bg); gl.uniform2f(P.bg.u.uRes, T.bg.w, T.bg.h); gl.uniform1f(P.bg.u.uTime, t);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // 2) blur pyramid at half res: soft (b, ~4px) and heavy (c, ~10px, the menu's frost)
+  const blur = (from, to, dx, dy, sp) => {
+    pass(P.blur, to, from); gl.uniform1i(P.blur.u.uSrc, 0);
+    gl.uniform2f(P.blur.u.uDir, dx * sp / to.w, dy * sp / to.h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  blur(T.bg.tex, T.a, 1, 0, 1.6 * dpr / 2); blur(T.a.tex, T.b, 0, 1, 1.6 * dpr / 2);
+  blur(T.b.tex, T.a, 1, 0, 2.6 * dpr / 2);  blur(T.a.tex, T.c, 0, 1, 2.6 * dpr / 2);
+  blur(T.c.tex, T.a, 1, 0, 3.2 * dpr / 2);  blur(T.a.tex, T.c, 0, 1, 3.2 * dpr / 2);
+  // 3) glass composite (CSS px, y down)
+  const u = P.glass.u;
+  pass(P.glass, null, T.bg.tex, T.b.tex);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, T.c.tex);
+  gl.uniform1i(u.uBg, 0); gl.uniform1i(u.uSoft, 1); gl.uniform1i(u.uHeavy, 2);
+  gl.uniform2f(u.uRes, cvs.width, cvs.height);
+  gl.uniform1f(u.uDpr, dpr);
+  gl.uniform1f(u.uEnergy, Math.max(0, Math.min(1, energy.v)));
+  gl.uniform1f(u.uGlow, Math.max(0, glow.v)); gl.uniform1f(u.uK, Math.max(0, K.v));
+  // velocity squash & stretch, volume preserving
+  const sy = Math.min(.2, Math.abs(cy.vel) / 2600), sx = Math.min(.2, Math.abs(cx.vel) / 2600), st = 1 + sy - sx;
+  const w = Math.max(.5, hw.v / Math.sqrt(st)), h = Math.max(.5, hh.v * Math.sqrt(st));
+  gl.uniform3f(u.uBtn, bx + tugX.v, by + tugY.v, R * scale.v);
+  gl.uniform4f(u.uRect, cx.v, cy.v, w, h);
+  gl.uniform1f(u.uRad, Math.max(0, Math.min(rad.v, w, h)));
+  gl.uniform2f(u.uLight, light[0], -light[1]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  return { w, h };
+}
+
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  for (let n = Math.max(1, Math.ceil(dt * 240)), h = dt / n; n--;) tick(h);
+
+  // key light leans toward the pointer
+  if (ptr){
+    const dx = ptr[0] - bx, dy = -(ptr[1] - by), m = Math.hypot(dx, dy) || 1;
+    const tx = -1.1 + dx / m, ty = 1.66 + dy / m, tm = Math.hypot(tx, ty);
+    light[0] += (tx / tm - light[0]) * .06; light[1] += (ty / tm - light[1]) * .06;
+  }
+  const { w, h } = draw(now);
+
+  // DOM content rides on the blob
+  const p = Math.min(1, Math.max(0, (hw.v * hh.v) / (MW / 2 * MH / 2)));
+  const cp = open ? smooth(.55, .97, p) : smooth(.7, 1, p);
+  inner.style.opacity = cp;
+  inner.style.filter = cp > .995 ? 'none' : `blur(${((1 - cp) * 10).toFixed(2)}px)`;
+  inner.style.transform = `translate(${(1 - cp) * -8}px,${(1 - cp) * -10}px) scale(${.93 + .07 * cp})`;
+  rows.forEach((el, i) => el.style.transform = cp > .995 ? '' : `translateY(${((1 - cp) * (-4 - i * 3)).toFixed(2)}px)`);
+  menu.style.transform = `translate(${dX.v}px,${dY.v}px)`;
+  const ml = bx - R + dX.v, mt = by + R + GAP + dY.v;
+  const Tp = Math.max(0, cy.v - h - mt), Lf = Math.max(0, cx.v - w - ml),
+        Rt = Math.max(0, ml + MW - (cx.v + w)), Bt = Math.max(0, mt + MH - (cy.v + h));
+  menu.style.clipPath = `inset(${Tp}px ${Rt}px ${Bt}px ${Lf}px round ${Math.max(0, Math.min(rad.v, w, h))}px)`;
+
+  hl.style.transform = `translateY(${hlY.v}px) scale(${hlS.v})`;
+  hl.style.opacity = Math.min(1, Math.max(0, hlO.v));
+  hl.style.background = `rgba(255,255,255,${.12 + Math.max(0, hlO.v - 1) * .22})`;
+  btn.style.transform = `translate(${tugX.v}px,${tugY.v}px) scale(${scale.v})`;
+  requestAnimationFrame(frame);
+}
+
+layout();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

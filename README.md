@@ -20,6 +20,23 @@ UI I design and build for fun: app designs, landing pages and effects, plus the 
       Cards that stack as you scroll
     </td>
   </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="./apps/peel"><img src="./.github/previews/peel.jpg" alt="Peel: gallery of hand-drawn-style stickers"></a>
+      <b><a href="./apps/peel">Peel</a></b><br>
+      Sticker studio with SVG and PNG export
+    </td>
+    <td width="33%" valign="top">
+      <a href="./landing-pages/madaboutcrust"><img src="./.github/previews/madaboutcrust.jpg" alt="Mad About Crust: landing page hero with illustrated pizzas"></a>
+      <b><a href="./landing-pages/madaboutcrust">Mad About Crust</a></b><br>
+      Redesign concept for a pizzeria
+    </td>
+    <td width="33%" valign="top">
+      <a href="./effects/liquid-glass"><img src="./.github/previews/liquid-glass.jpg" alt="Liquid glass menu open over a colourful background"></a>
+      <b><a href="./effects/liquid-glass">Liquid Glass</a></b><br>
+      Glass menu drawn with WebGL2
+    </td>
+  </tr>
 </table>
 
 ## What's inside
@@ -34,8 +51,11 @@ UI I design and build for fun: app designs, landing pages and effects, plus the 
 | Project | Type | Built with |
 | --- | --- | --- |
 | [Kurl](./apps/kurl) | App | HTML, CSS, JavaScript |
+| [Peel](./apps/peel) | App | HTML, CSS, JavaScript |
 | [Axon Studio](./landing-pages/axon-studio) | Landing page | React, Vite, Tailwind CSS |
+| [Mad About Crust](./landing-pages/madaboutcrust) | Landing page | HTML, CSS, JavaScript |
 | [Smooth Scroll Cards](./effects/smooth-scroll-cards-parallax) | Effect | Next.js, Framer Motion, Lenis |
+| [Liquid Glass](./effects/liquid-glass) | Effect | HTML, CSS, WebGL2 |
 
 ## Running a project
 
@@ -46,7 +66,7 @@ git clone https://github.com/akdevv/ui-snips.git
 cd ui-snips/<folder>/<project>
 ```
 
-Then follow that project's README. Kurl needs no install: open its `index.html` in a browser.
+Then follow that project's README. Kurl, Peel, Mad About Crust and Liquid Glass need no install: open `index.html` in a browser.
 
 ## Adding a project
 

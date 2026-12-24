@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 156 156" width="512" height="512">
+  <title>typescript</title>
+  <defs><filter id="rough" filterUnits="userSpaceOnUse" x="-60" y="-60" width="340" height="260">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="19"/>
+    <feDisplacementMap in="SourceGraphic" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+  </filter></defs>
+  <g filter="url(#rough)"><rect x="8" y="8" width="84" height="84" rx="18" fill="none" stroke="#f6efe2" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><text x="88" y="84" text-anchor="end" font-family="Helvetica, Arial, ui-sans-serif" font-weight="700" font-size="56" display="none">TS</text></g>
+  <g filter="url(#rough)"><rect x="8" y="8" width="84" height="84" rx="18" fill="#3178c6" stroke="#3178c6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="88" y="84" text-anchor="end" font-family="Helvetica, Arial, ui-sans-serif" font-weight="700" font-size="56" fill="#f6efe2" stroke="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">TS</text></g>
+</svg>
